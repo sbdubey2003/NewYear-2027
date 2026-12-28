@@ -83,6 +83,7 @@ button:hover{background:var(--gold);color:#14123a}
     <div class="row">
       <button id="share">Copy wish</button>
       <button id="sound">Turn sound on</button>
+      <button id="voice">Hear wish</button>
       <button id="replay">Replay countdown</button>
     </div>
     </section>
@@ -217,10 +218,34 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
+const synth = "speechSynthesis" in window ? speechSynthesis : null;
+let voice = null;
+function pickVoice() {
+  if (!synth) return null;
+  const vs = synth.getVoices();
+  voice = vs.find(v => /^en-IN/i.test(v.lang))
+    || vs.find(v => /^en/i.test(v.lang) && /natural|neural|google|samantha|aria|jenny|zira/i.test(v.name))
+    || vs.find(v => /^en/i.test(v.lang))
+    || vs[0] || null;
+  return voice;
+}
+if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
+else $("voice").hidden = true;
+function speak(text, rate = .95, pitch = 1.05) {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice || pickVoice();
+  u.lang = (u.voice && u.voice.lang) || "en-IN";
+  u.rate = rate; u.pitch = pitch;
+  synth.speak(u);
+}
+const speakWish = () => speak(`${greeting() || "Happy New Year 2027 from N 4 T, Network 4 Technologies"}! ${WISH}`);
 function celebrate() {
   party = true; $("count").textContent = ""; $("title").classList.remove("hide");
   makeYear();
   if (!calm) for (let i = 0; i < 7; i++) launch(rnd(W * .1, W * .9), rnd(H * .1, H * .5));
+  if (sound) speakWish();
   let i = 0;
   typer = setInterval(() => { $("wish").textContent = WISH.slice(0, ++i); if (i >= WISH.length) clearInterval(typer); }, 55);
 }
@@ -239,11 +264,12 @@ function tick() {
 tick(); setInterval(tick, 1000);
 function countdown() {
   clearInterval(timer); clearInterval(typer);
+  if (synth) synth.cancel();
   party = false; dots = []; sparks = []; rockets = [];
   $("title").classList.add("hide"); $("wish").textContent = "";
   if (calm) return celebrate();
   let n = 10;
-  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; };
+  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; if (sound) speak(String(n), 1.15, 1.05); };
   show();
   timer = setInterval(() => { if (--n) show(); else { clearInterval(timer); celebrate(); } }, 1000);
 }
@@ -257,9 +283,15 @@ $("share").onclick = async () => {
 };
 $("sound").onclick = () => {
   sound = !sound;
-  if (sound) { audio ||= new AudioContext(); audio.resume(); boom(); }
+  if (sound) {
+    audio ||= new AudioContext(); audio.resume(); boom();
+    if (party) speakWish();
+    else { const n = $("count").textContent; if (n) speak(n, 1.15, 1.05); }
+  } else if (synth) synth.cancel();
   $("sound").textContent = sound ? "Turn sound off" : "Turn sound on";
 };
+$("voice").onclick = speakWish;
+addEventListener("pagehide", () => synth && synth.cancel());
 $("replay").onclick = countdown;
 c.onpointerdown = e => launch(e.clientX, e.clientY);
 addEventListener("resize", resize);
