@@ -79,7 +79,7 @@ button:hover{background:var(--gold);color:#14123a}
     <p id="live" role="timer"></p>
     <p id="wish"></p>
     <p id="from"></p>
-    <div class="row"><input id="name" maxlength="30" placeholder="Type your name" aria-label="Your name"></div>
+    <div class="row"><input id="name" maxlength="30" value="S B Dubey" placeholder="Type your name" aria-label="Your name"></div>
     <div class="row">
       <button id="share">Copy wish</button>
       <button id="sound">Turn sound off</button>
@@ -299,6 +299,7 @@ function countdown() {
 }
 const greeting = () => { const n = $("name").value.trim(); return n ? `${n} wishes you a Happy New Year 2027` : ""; };
 $("name").oninput = () => $("from").textContent = greeting();
+$("from").textContent = greeting();
 $("share").onclick = async () => {
   let text = `${greeting() || "Happy New Year 2027 from N4T – Network 4 Technologies"}! ${WISH} https://www.n4t.in`;
   try { await navigator.clipboard.writeText(text); $("share").textContent = "Wish copied"; }
