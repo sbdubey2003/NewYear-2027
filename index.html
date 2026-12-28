@@ -82,7 +82,7 @@ button:hover{background:var(--gold);color:#14123a}
     <div class="row"><input id="name" maxlength="30" placeholder="Type your name" aria-label="Your name"></div>
     <div class="row">
       <button id="share">Copy wish</button>
-      <button id="sound">Turn sound on</button>
+      <button id="sound">Turn sound off</button>
       <button id="voice">Hear wish</button>
       <button id="replay">Replay countdown</button>
     </div>
@@ -105,7 +105,7 @@ const $ = id => document.getElementById(id);
 const c = $("c"), x = c.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W, H, stars, city, dots = [], sparks = [], rockets = [], drift = [];
-let party = false, timer, typer, audio, sound = false, next = 0;
+let party = false, timer, typer, audio, sound = true, next = 0, unlocked = false, spokenWish = false, spokenAny = false;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = () => COLORS[Math.random() * COLORS.length | 0];
 
@@ -133,7 +133,7 @@ function makeYear() {
       dots.push({x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + top + (room - size * 1.3) / 2, r: gap * .38});
 }
 function boom() {
-  if (!sound) return;
+  if (!sound || !audio || audio.state !== "running") return;
   const n = audio.sampleRate * .5, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
   const s = audio.createBufferSource(), f = audio.createBiquadFilter();
@@ -223,24 +223,47 @@ let voice = null;
 function pickVoice() {
   if (!synth) return null;
   const vs = synth.getVoices();
-  voice = vs.find(v => /^en-IN/i.test(v.lang))
-    || vs.find(v => /^en/i.test(v.lang) && /natural|neural|google|samantha|aria|jenny|zira/i.test(v.name))
-    || vs.find(v => /^en/i.test(v.lang))
-    || vs[0] || null;
+  const isIN = v => /^en[-_]IN\b/i.test(v.lang) || /\bindia\b/i.test(v.name);
+  const rank = v => {
+    const s = `${v.name} ${v.lang}`;
+    if (isIN(v) && /natural|neural|online/i.test(s) && /neerja|ananya|isha|heera|kavya/i.test(s)) return 0;
+    if (isIN(v) && /natural|neural|online/i.test(s)) return 1;
+    if (isIN(v) && /google|neerja|heera|veena|lekha|aditi|raveena|kajal/i.test(s)) return 2;
+    if (isIN(v)) return 3;
+    if (/^en\b/i.test(v.lang) && /natural|neural|online/i.test(s)) return 4;
+    if (/^en\b/i.test(v.lang) && /google|samantha|aria|jenny|zira/i.test(s)) return 5;
+    if (/^en\b/i.test(v.lang)) return 6;
+    return 7;
+  };
+  voice = vs.length ? [...vs].sort((a, b) => rank(a) - rank(b))[0] : null;
   return voice;
 }
 if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
 else $("voice").hidden = true;
-function speak(text, rate = .95, pitch = 1.05) {
+function speak(text, rate = .92, pitch = 1.02, isWish = false) {
   if (!synth) return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.voice = voice || pickVoice();
-  u.lang = (u.voice && u.voice.lang) || "en-IN";
+  const v = voice || pickVoice();
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
   u.rate = rate; u.pitch = pitch;
+  u.onstart = () => { spokenAny = true; if (isWish) spokenWish = true; };
   synth.speak(u);
 }
-const speakWish = () => speak(`${greeting() || "Happy New Year 2027 from N 4 T, Network 4 Technologies"}! ${WISH}`);
+const speakWish = () => speak(`${greeting() || "Happy New Year 2027 from N 4 T, Network 4 Technologies"}! ${WISH}`, .92, 1.02, true);
+function unlock(e) {
+  if (!sound || unlocked) return;
+  unlocked = true;
+  try { audio ||= new AudioContext(); audio.resume(); } catch {}
+  if (e && e.target && e.target.closest && e.target.closest("#voice,#sound,#replay")) return;
+  if (party && !spokenWish) speakWish();
+  else if (!party && !spokenAny) {
+    const n = $("count").textContent;
+    if (n) speak(n, 1.1, 1.02);
+  }
+}
+["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, unlock, {passive: true}));
+try { audio = new AudioContext(); audio.resume(); } catch {}
 function celebrate() {
   party = true; $("count").textContent = ""; $("title").classList.remove("hide");
   makeYear();
@@ -265,11 +288,12 @@ tick(); setInterval(tick, 1000);
 function countdown() {
   clearInterval(timer); clearInterval(typer);
   if (synth) synth.cancel();
+  spokenWish = false; spokenAny = false;
   party = false; dots = []; sparks = []; rockets = [];
   $("title").classList.add("hide"); $("wish").textContent = "";
   if (calm) return celebrate();
   let n = 10;
-  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; if (sound) speak(String(n), 1.15, 1.05); };
+  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; if (sound) speak(String(n), 1.1, 1.02); };
   show();
   timer = setInterval(() => { if (--n) show(); else { clearInterval(timer); celebrate(); } }, 1000);
 }
@@ -284,9 +308,11 @@ $("share").onclick = async () => {
 $("sound").onclick = () => {
   sound = !sound;
   if (sound) {
-    audio ||= new AudioContext(); audio.resume(); boom();
+    unlocked = true;
+    try { audio ||= new AudioContext(); audio.resume(); } catch {}
+    boom();
     if (party) speakWish();
-    else { const n = $("count").textContent; if (n) speak(n, 1.15, 1.05); }
+    else { const n = $("count").textContent; if (n) speak(n, 1.1, 1.02); }
   } else if (synth) synth.cancel();
   $("sound").textContent = sound ? "Turn sound off" : "Turn sound on";
 };
