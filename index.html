@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Happy New Year 2027 from N4T</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1638'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='38' fill='%23ffd36e'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="An animated Happy New Year 2027 greeting from N4T, Network 4 Technologies, with its contact details, a countdown, fireworks, golden particles and floating lanterns over a night skyline. Visitors can add their name, copy a wish and tap the sky to launch fireworks.">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;--gold:#ffd36e;--pink:#ff5fa2;--ink:#fff6e3;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 html,body{margin:0;height:100%;overflow-x:hidden;background:#0a0a2a;color:var(--ink);font-family:Marcellus,Georgia,serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
-main{position:relative;min-height:100%;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;pointer-events:none}
+main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;pointer-events:none;box-sizing:border-box}
 h1{font:400 clamp(3rem,12vw,7rem)/1.4 "Great Vibes",cursive;margin:clamp(12px,4vh,40px) 0 14vh;background:linear-gradient(100deg,#ffd36e 30%,#fff 50%,#ffd36e 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;padding:.15em .35em 0}
 @keyframes shine{to{background-position:-250% 0}}
 #count{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;line-height:1;font-size:clamp(7rem,35vw,18rem);text-shadow:0 0 40px var(--pink);animation:pulse 1s infinite}
@@ -31,7 +32,8 @@ button:hover{background:var(--gold);color:#14123a}
 .chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0;padding:0;font-size:.8rem}
 .chips li{border:1px solid var(--gold);border-radius:99px;padding:1px 9px;background:#14123acc}
 .svc li{border-color:var(--pink)}
-@media (max-height:520px){h1{margin-top:2vh;font-size:3rem}#wish{min-height:0}}
+@media (max-height:600px){h1{margin:8px 0 8vh;font-size:clamp(2.4rem,9vw,4rem)}#wish{min-height:1.5em}#logo{width:96px}}
+@media (max-height:520px){h1{margin-top:2vh;font-size:2.6rem}#wish{min-height:0}}
 @media (prefers-reduced-motion:reduce){h1,#count{animation:none}}
 #logo{display:block;flex:none;margin:12px auto 0;width:min(190px,48vw);height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff)}
 @media (max-height:700px){#logo{width:110px}}
@@ -103,8 +105,8 @@ const COLORS = ["#ffd36e","#f6c453","#fff1c9","#e8b04a","#9fc4ff"];
 const $ = id => document.getElementById(id);
 const c = $("c"), x = c.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let W, H, stars, city, dots = [], sparks = [], rockets = [], drift = [];
-let party = false, timer, typer, audio, master, reverb, noiseBuf, sound = true, next = 0, lastBoom = 0;
+let W, H, stars = [], city = [], dots = [], sparks = [], rockets = [], drift = [], flashes = [];
+let party = false, timer, typer, audio, master, reverb, whiteBuf, pinkBuf, satCurve, sound = true, next = 0, lastBoom = 0, lastT = 0, skyGlow = 0, skyGlowCol = "#ffd36e";
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = () => COLORS[Math.random() * COLORS.length | 0];
 
@@ -116,54 +118,87 @@ function resize() {
   city = []; for (let i = 0; i < W; i += 38) city.push([i, rnd(30, H * .14)]);
   drift = Array.from({length: W < 600 ? 40 : 90}, (_, i) => ({x: rnd(0, W), y: rnd(0, H), v: rnd(.4, 1.3), c: pick(), lantern: i < 7}));
   if (party) makeYear();
+  placeCount();
 }
 // Sample the text "2027" into target points for golden particles
 function makeYear() {
   const o = document.createElement("canvas"), g = o.getContext("2d");
-  const top = $("title").offsetTop + $("title").offsetHeight, room = $("after").offsetTop - top;
-  const size = Math.max(24, Math.min(W * .34, H * .26, room / 1.3));
-  o.width = W; o.height = size * 1.3;
+  const top = $("title").offsetTop + $("title").offsetHeight;
+  const room = Math.max(48, $("after").offsetTop - top);
+  const size = Math.max(32, Math.min(W * .34, H * .26, room / 1.35));
+  o.width = Math.max(1, W); o.height = Math.max(1, Math.ceil(size * 1.3));
   g.font = `bold ${size}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("2027", W / 2, o.height / 2);
+  g.fillText("2027", o.width / 2, o.height / 2);
   const data = g.getImageData(0, 0, o.width, o.height).data, gap = Math.max(4, size / 38 | 0);
   dots = [];
-  for (let py = 0; py < o.height; py += gap) for (let px = 0; px < o.width | 0; px += gap)
-    if (data[(py * (o.width | 0) + px) * 4 + 3] > 128)
-      dots.push({x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + top + (room - size * 1.3) / 2, r: gap * .38});
+  const yOff = top + Math.max(0, (room - o.height) / 2);
+  for (let py = 0; py < o.height; py += gap) for (let px = 0; px < o.width; px += gap)
+    if (data[(py * o.width + px) * 4 + 3] > 128)
+      dots.push({x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + yOff, r: gap * .38});
+}
+function makeCurve(amount = 2.4) {
+  const n = 512, curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = i / (n - 1) * 2 - 1;
+    curve[i] = Math.tanh(v * amount) / Math.tanh(amount);
+  }
+  return curve;
 }
 function initAudio() {
   if (!sound) return false;
   try {
     if (!audio) {
-      audio = new AudioContext();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      audio = new AC();
       const comp = audio.createDynamicsCompressor();
-      comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
-      comp.attack.value = .002; comp.release.value = .25;
+      comp.threshold.value = -12; comp.knee.value = 14; comp.ratio.value = 5;
+      comp.attack.value = .003; comp.release.value = .22;
       comp.connect(audio.destination);
       master = audio.createGain();
-      master.gain.value = .9;
+      master.gain.value = .95;
       master.connect(comp);
-      // Shared 2.5s white noise buffer
-      const sr = audio.sampleRate, len = sr * 2.5 | 0;
-      noiseBuf = audio.createBuffer(1, len, sr);
-      const d = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      // Open-sky stereo reverb impulse for authentic rooftop echo
-      const rLen = sr * 2.2 | 0, imp = audio.createBuffer(2, rLen, sr);
+      satCurve = makeCurve(2.6);
+      const sr = audio.sampleRate, len = sr * 3 | 0;
+      // White noise buffer (crisp crackles & initial snap)
+      whiteBuf = audio.createBuffer(1, len, sr);
+      const wd = whiteBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) wd[i] = Math.random() * 2 - 1;
+      // Natural pink-weighted noise buffer (organic gunpowder roar & thunder)
+      pinkBuf = audio.createBuffer(1, len, sr);
+      const pd = pinkBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = wd[i];
+        b0 = .99886 * b0 + w * .0555179;
+        b1 = .99332 * b1 + w * .0750759;
+        b2 = .96900 * b2 + w * .1538520;
+        b3 = .86650 * b3 + w * .3104856;
+        b4 = .55000 * b4 + w * .5329522;
+        b5 = -.7616 * b5 - w * .0168980;
+        pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .16;
+        b6 = w * .115926;
+      }
+      // Natural open-sky stereo reverb (pink-weighted rooftop reflections)
+      const rLen = sr * 2.4 | 0, imp = audio.createBuffer(2, rLen, sr);
       for (let ch = 0; ch < 2; ch++) {
         const rd = imp.getChannelData(ch);
+        let lp = 0;
         for (let i = 0; i < rLen; i++) {
-          const env = (1 - i / rLen) ** 2.6;
-          rd[i] = (Math.random() * 2 - 1) * env * (i < sr * .04 ? i / (sr * .04) : 1);
+          const t = i / rLen;
+          const fade = t < .015 ? t / .015 : (1 - t) ** 2.4;
+          const raw = Math.random() * 2 - 1;
+          lp += (raw - lp) * (.18 - t * .12);
+          rd[i] = lp * fade * 1.6;
         }
       }
       const conv = audio.createConvolver();
       conv.buffer = imp;
-      const rFilter = audio.createBiquadFilter();
-      rFilter.type = "lowpass"; rFilter.frequency.value = 950;
+      const rf = audio.createBiquadFilter();
+      rf.type = "lowpass"; rf.frequency.value = 780;
       reverb = audio.createGain();
-      reverb.gain.value = .55;
-      reverb.connect(conv); conv.connect(rFilter); rFilter.connect(master);
+      reverb.gain.value = .65;
+      reverb.connect(conv); conv.connect(rf); rf.connect(master);
     }
     if (audio.state === "suspended") audio.resume();
     return audio.state === "running";
@@ -172,100 +207,113 @@ function initAudio() {
 function route(node, px) {
   if (typeof audio.createStereoPanner === "function" && W) {
     const p = audio.createStereoPanner();
-    p.pan.value = Math.max(-.85, Math.min(.85, ((px ?? W / 2) / W) * 2 - 1));
+    p.pan.value = Math.max(-.8, Math.min(.8, ((px ?? W / 2) / W) * 2 - 1));
     node.connect(p);
     return p;
   }
   return node;
 }
 function whoosh(px = W / 2) {
-  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
+  if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
   const now = audio.currentTime;
-  // Ground mortar "thoop" launch pop
-  const thump = audio.createOscillator(), tg = audio.createGain();
-  thump.type = "sine";
-  thump.frequency.setValueAtTime(rnd(140, 175), now);
-  thump.frequency.exponentialRampToValueAtTime(44, now + .14);
-  tg.gain.setValueAtTime(.22, now);
-  tg.gain.exponentialRampToValueAtTime(.001, now + .16);
-  thump.connect(tg); route(tg, px).connect(master);
-  thump.start(now); thump.stop(now + .17);
-  // Rising rocket fuse whistle/hiss
+  // Subtle dry mortar tube "thook" (noise-based, not synthetic beep)
+  const m = audio.createBufferSource(), mf = audio.createBiquadFilter(), mg = audio.createGain();
+  m.buffer = pinkBuf;
+  mf.type = "bandpass"; mf.Q.value = 2.2;
+  mf.frequency.setValueAtTime(rnd(170, 230), now);
+  mf.frequency.exponentialRampToValueAtTime(90, now + .11);
+  mg.gain.setValueAtTime(.55, now);
+  mg.gain.exponentialRampToValueAtTime(.001, now + .13);
+  m.connect(mf); mf.connect(mg);
+  route(mg, px).connect(master);
+  m.start(now, rnd(0, 2.0), .14);
+  // Soft dry rocket fizz tail rising into the night sky
   const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-  src.buffer = noiseBuf;
-  f.type = "bandpass"; f.Q.value = 3;
-  f.frequency.setValueAtTime(rnd(650, 950), now);
-  f.frequency.exponentialRampToValueAtTime(rnd(2400, 3200), now + .42);
-  g.gain.setValueAtTime(.001, now);
-  g.gain.linearRampToValueAtTime(.11, now + .05);
-  g.gain.exponentialRampToValueAtTime(.001, now + .46);
+  src.buffer = whiteBuf;
+  f.type = "bandpass"; f.Q.value = 1.6;
+  f.frequency.setValueAtTime(rnd(900, 1250), now + .02);
+  f.frequency.exponentialRampToValueAtTime(rnd(2100, 2800), now + .36);
+  g.gain.setValueAtTime(.001, now + .02);
+  g.gain.linearRampToValueAtTime(.055, now + .08);
+  g.gain.exponentialRampToValueAtTime(.001, now + .38);
   src.connect(f); f.connect(g);
   const out = route(g, px); out.connect(master); out.connect(reverb);
-  src.start(now, rnd(0, 1.2), .48);
+  src.start(now + .02, rnd(0, 2.0), .39);
 }
-function crackle(delay, vol, px) {
+function pop(delay, vol, px) {
   const now = audio.currentTime + delay, src = audio.createBufferSource();
-  src.buffer = noiseBuf;
+  src.buffer = whiteBuf;
   const f = audio.createBiquadFilter(), g = audio.createGain();
-  f.type = "highpass"; f.frequency.value = rnd(2600, 5600);
+  f.type = "bandpass"; f.Q.value = rnd(.8, 2.0); f.frequency.value = rnd(1800, 4800);
   g.gain.setValueAtTime(vol, now);
-  g.gain.exponentialRampToValueAtTime(.001, now + rnd(.03, .065));
+  g.gain.exponentialRampToValueAtTime(.001, now + rnd(.018, .042));
   src.connect(f); f.connect(g);
-  const out = route(g, px + rnd(-120, 120)); out.connect(master);
-  src.start(now, rnd(0, 2.2), .07);
+  route(g, px + rnd(-130, 130)).connect(master);
+  src.start(now, rnd(0, 2.6), .05);
 }
 function boom(big = false, px = W / 2) {
-  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
+  if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
   const now = audio.currentTime;
-  if (!big && now - lastBoom < .065) return;
+  if (!big && now - lastBoom < .14) return;
   lastBoom = now;
-  // 1. Sharp sky-bomb crack transient (initial shockwave snap)
-  const snap = audio.createBufferSource(), sf = audio.createBiquadFilter(), sg = audio.createGain();
-  snap.buffer = noiseBuf;
-  sf.type = "highpass"; sf.frequency.value = 600;
-  sg.gain.setValueAtTime(big ? 1.0 : .72, now);
-  sg.gain.exponentialRampToValueAtTime(.001, now + (big ? .055 : .038));
-  snap.connect(sf); sf.connect(sg);
+  const scale = big ? 1.0 : rnd(.62, .85);
+  // 1. Crisp gunpowder crack transient (soft-clipped broadband noise snap)
+  const snap = audio.createBufferSource(), sf = audio.createBiquadFilter(), ws = audio.createWaveShaper(), sg = audio.createGain();
+  snap.buffer = whiteBuf;
+  sf.type = "bandpass"; sf.Q.value = .65; sf.frequency.value = rnd(950, 1550);
+  ws.curve = satCurve;
+  sg.gain.setValueAtTime(.95 * scale, now);
+  sg.gain.exponentialRampToValueAtTime(.001, now + (big ? .048 : .032));
+  snap.connect(sf); sf.connect(ws); ws.connect(sg);
   const snapOut = route(sg, px); snapOut.connect(master); snapOut.connect(reverb);
-  snap.start(now, rnd(0, 2.2), .06);
-  // 2. Heavy aerial sub-bass boom
-  const osc = audio.createOscillator(), og = audio.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(rnd(big ? 105 : 95, big ? 130 : 120), now);
-  osc.frequency.exponentialRampToValueAtTime(26, now + (big ? .65 : .42));
-  og.gain.setValueAtTime(big ? 1.0 : .72, now);
-  og.gain.exponentialRampToValueAtTime(.001, now + (big ? .9 : .58));
-  osc.connect(og);
-  const oscOut = route(og, px); oscOut.connect(master);
-  osc.start(now); osc.stop(now + (big ? .95 : .62));
-  // 3. Wide sky blast body & open-air rumble
-  const dur = big ? 1.75 : 1.05;
-  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), ng = audio.createGain();
-  src.buffer = noiseBuf;
-  f.type = "lowpass"; f.Q.value = 1.2;
-  f.frequency.setValueAtTime(rnd(big ? 2800 : 2100, big ? 3800 : 2700), now);
-  f.frequency.exponentialRampToValueAtTime(160, now + dur * .85);
-  ng.gain.setValueAtTime(big ? .88 : .62, now);
-  ng.gain.exponentialRampToValueAtTime(.001, now + dur);
-  src.connect(f); f.connect(ng);
-  const blastOut = route(ng, px); blastOut.connect(master); blastOut.connect(reverb);
-  src.start(now, rnd(0, .6), dur + .05);
-  // 4. Distant sky/rooftop echo
-  const eDelay = rnd(.26, .42), eSrc = audio.createBufferSource(), ef = audio.createBiquadFilter(), eg = audio.createGain();
-  eSrc.buffer = noiseBuf;
-  ef.type = "lowpass"; ef.frequency.value = 360;
-  eg.gain.setValueAtTime(big ? .28 : .18, now + eDelay);
-  eg.gain.exponentialRampToValueAtTime(.001, now + eDelay + (big ? 1.0 : .65));
+  snap.start(now, rnd(0, 2.5), .055);
+  // 2. Organic low chest punch (short damped air-pressure thump, no cartoon sweep)
+  const sub = audio.createBufferSource(), subF = audio.createBiquadFilter(), subG = audio.createGain();
+  sub.buffer = pinkBuf;
+  subF.type = "lowpass"; subF.Q.value = 1.6;
+  subF.frequency.setValueAtTime(rnd(160, 230), now);
+  subF.frequency.exponentialRampToValueAtTime(52, now + (big ? .55 : .32));
+  subG.gain.setValueAtTime(1.65 * scale, now);
+  subG.gain.exponentialRampToValueAtTime(.001, now + (big ? .82 : .48));
+  sub.connect(subF); subF.connect(subG);
+  const subOut = route(subG, px); subOut.connect(master); subOut.connect(reverb);
+  sub.start(now, rnd(0, 1.5), .86);
+  // 3. Natural rolling sky roar (pink noise sweeping down into distant thunder)
+  const dur = big ? rnd(1.55, 2.05) : rnd(.95, 1.35);
+  const body = audio.createBufferSource(), bf = audio.createBiquadFilter(), bg = audio.createGain();
+  body.buffer = pinkBuf;
+  bf.type = "lowpass"; bf.Q.value = .8;
+  bf.frequency.setValueAtTime(rnd(big ? 1900 : 1400, big ? 2600 : 1950), now);
+  bf.frequency.exponentialRampToValueAtTime(175, now + dur * .82);
+  bg.gain.setValueAtTime(.92 * scale, now);
+  bg.gain.exponentialRampToValueAtTime(.28 * scale, now + .18);
+  bg.gain.exponentialRampToValueAtTime(.001, now + dur);
+  body.connect(bf); bf.connect(bg);
+  const bodyOut = route(bg, px); bodyOut.connect(master); bodyOut.connect(reverb);
+  body.start(now, rnd(0, .7), dur + .06);
+  // 4. Delayed rooftop / open-sky echo
+  const eDelay = rnd(.28, .44), eSrc = audio.createBufferSource(), ef = audio.createBiquadFilter(), eg = audio.createGain();
+  eSrc.buffer = pinkBuf;
+  ef.type = "lowpass"; ef.frequency.value = 340;
+  eg.gain.setValueAtTime(.001, now + eDelay);
+  eg.gain.linearRampToValueAtTime((big ? .46 : .28) * scale, now + eDelay + .06);
+  eg.gain.exponentialRampToValueAtTime(.001, now + eDelay + (big ? 1.15 : .78));
   eSrc.connect(ef); ef.connect(eg);
   route(eg, W - px).connect(master);
-  eSrc.start(now + eDelay, rnd(0, 1.0), 1.05);
-  // 5. Realistic cascading crackles / dragon-egg sparks
-  const pops = big ? 14 : 7;
-  for (let i = 0; i < pops; i++) crackle(rnd(.12, big ? 1.25 : .72), rnd(.08, .26), px);
+  eSrc.start(now + eDelay, rnd(0, 1.2), 1.2);
+  // 5. Natural irregular crackling clusters (real aerial star chatter)
+  const clusters = big ? 4 : 2;
+  for (let cl = 0; cl < clusters; cl++) {
+    const base = rnd(.16, big ? .95 : .55), count = big ? (2 + (Math.random() * 3 | 0)) : (2 + (Math.random() * 2 | 0));
+    for (let i = 0; i < count; i++) pop(base + i * rnd(.03, .085), rnd(.08, .22) * scale, px);
+  }
 }
 function explode(px, py) {
   const color = pick(), n = W < 600 ? 45 : 90;
   const inner = pick();
+  flashes.push({x: px, y: py, r: n >= 90 ? 115 : 75, life: 1, c: color});
+  skyGlow = Math.min(.22, skyGlow + (n >= 90 ? .13 : .08));
+  skyGlowCol = color;
   for (let i = 0; i < n / 2; i++) {
     const a = i / n * 12.566, v = rnd(.5, 2.6);
     sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.1, c: inner});
@@ -274,15 +322,21 @@ function explode(px, py) {
     const a = i / n * 6.283, v = rnd(1, 5);
     sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color});
   }
-  boom(n >= 90 || Math.random() < .45, px);
+  boom(n >= 90 || Math.random() < .4, px);
 }
-const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, sx: 0, tx, ty, c: pick()}); if (Math.random() < .7) whoosh(tx); };
+const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, tx, ty, c: pick()}); if (Math.random() < .75) whoosh(tx); };
 
 function frame(t) {
+  const dt = lastT ? Math.min((t - lastT) / 16.667, 2.5) : 1;
+  lastT = t;
   x.clearRect(0, 0, W, H);
   const sky = x.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#02040f"); sky.addColorStop(.65, "#0a1638"); sky.addColorStop(1, "#1c2450");
   x.fillStyle = sky; x.fillRect(0, 0, W, H);
+  if (skyGlow > .004) {
+    x.globalAlpha = skyGlow; x.fillStyle = skyGlowCol; x.fillRect(0, 0, W, H);
+    skyGlow *= .9 ** dt;
+  }
   x.fillStyle = "#fff";
   for (const [a, b, r, p] of stars) { x.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 900 + p)); x.fillRect(a, b, r, r); }
   x.globalAlpha = 1;
@@ -301,23 +355,34 @@ function frame(t) {
       x.globalAlpha = 1 - q; x.strokeStyle = "#fff"; x.lineWidth = 2; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx - 70, sy - 22); x.stroke();
     }
     x.restore();
-    if (t > next) { launch(rnd(W * .1, W * .9), rnd(H * .08, H * .45)); next = t + rnd(250, 700); }
+    if (t > next && !document.hidden) { launch(rnd(W * .1, W * .9), rnd(H * .08, H * .45)); next = t + rnd(450, 950); }
     for (const p of drift) {
-      p.y += p.lantern ? -p.v * .6 : p.v; p.x += Math.sin(t / 700 + p.v * 9) * .5;
+      p.y += (p.lantern ? -p.v * .6 : p.v) * dt; p.x += Math.sin(t / 700 + p.v * 9) * .5 * dt;
       if (p.y > H + 20) p.y = -20; if (p.y < -30) p.y = H + 20;
       if (p.lantern) { x.shadowBlur = 20; x.shadowColor = x.fillStyle = "#ff9a3c"; x.beginPath(); x.ellipse(p.x, p.y, 9, 13, 0, 0, 7); x.fill(); x.shadowBlur = 0; }
       else { x.fillStyle = p.c; x.fillRect(p.x, p.y, 4, 7); }
     }
   }
+  const damp = .97 ** dt, lerp = 1 - .94 ** dt;
   rockets = rockets.filter(r => {
-    const dx = (r.tx - r.x) * .06, dy = (r.ty - r.y) * .06;
-    x.strokeStyle = r.c; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x -= -dx, r.y -= -dy);
+    const dx = (r.tx - r.x) * lerp, dy = (r.ty - r.y) * lerp;
+    x.strokeStyle = r.c; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x += dx, r.y += dy);
     x.lineTo(r.x - dx * 4, r.y - dy * 4); x.stroke();
     if (Math.abs(r.y - r.ty) < 8) { explode(r.x, r.y); return false; }
     return true;
   });
+  x.save(); x.globalCompositeOperation = "lighter";
+  flashes = flashes.filter(fl => {
+    const g = x.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * (1.4 - fl.life * .4));
+    g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, fl.c); g.addColorStop(1, "transparent");
+    x.globalAlpha = fl.life * .65; x.fillStyle = g;
+    x.beginPath(); x.arc(fl.x, fl.y, fl.r * 1.4, 0, 7); x.fill();
+    fl.life -= .07 * dt;
+    return fl.life > 0;
+  });
+  x.restore();
   sparks = sparks.filter(s => {
-    s.vx *= .97; s.vy = s.vy * .97 + .045; s.x += s.vx; s.y += s.vy; s.life -= .013;
+    s.vx *= damp; s.vy = s.vy * damp + .045 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= .013 * dt;
     x.globalAlpha = Math.max(s.life, 0); x.strokeStyle = s.c; x.lineWidth = 2;
     x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
     return s.life > 0;
@@ -326,9 +391,10 @@ function frame(t) {
   const gold = x.createLinearGradient(W * .2, 0, W * .8, 0);
   gold.addColorStop(0, "#c98f2c"); gold.addColorStop(.35, "#fff3c4"); gold.addColorStop(.65, "#e8b04a"); gold.addColorStop(1, "#fff3c4");
   x.fillStyle = gold;
+  const dLerp = calm ? 1 : 1 - .95 ** dt;
   x.save(); x.translate(0, -scrollY);
   for (const d of dots) {
-    d.x += (d.tx - d.x) * (calm ? 1 : .05); d.y += (d.ty - d.y) * (calm ? 1 : .05);
+    d.x += (d.tx - d.x) * dLerp; d.y += (d.ty - d.y) * dLerp;
     x.beginPath(); x.arc(d.x, d.y, d.r * (.85 + .3 * Math.sin(t / 250 + d.tx)), 0, 7); x.fill();
   }
   x.restore();
@@ -347,12 +413,13 @@ function unlock() {
   initAudio();
 }
 ["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, unlock, {passive: true}));
-initAudio();
 function celebrate() {
   party = true; $("count").textContent = ""; $("title").classList.remove("hide");
   makeYear();
-  if (!calm) for (let i = 0; i < 7; i++) launch(rnd(W * .1, W * .9), rnd(H * .1, H * .5));
-  boom(true);
+  if (!calm) {
+    [0, 260, 560, 880, 1220].forEach(ms => setTimeout(() => { if (party && !document.hidden) launch(rnd(W * .12, W * .88), rnd(H * .1, H * .46)); }, ms));
+    next = performance.now() + 1500;
+  }
   let i = 0;
   typer = setInterval(() => { $("wish").textContent = WISH.slice(0, ++i); if (i >= WISH.length) clearInterval(typer); }, 55);
 }
@@ -366,12 +433,13 @@ addEventListener("load", placeCount);
 // Live time left until midnight, 1 January 2027 (visitor's local time)
 function tick() {
   const s = Math.floor((new Date(2027, 0, 1) - Date.now()) / 1000);
-  $("live").textContent = s > 0 ? `2027 starts in ${s / 86400 | 0}d ${s / 3600 % 24 | 0}h ${s / 60 % 60 | 0}m ${s % 60}s` : "Welcome to 2027!";
+  const p2 = v => String(v).padStart(2, "0");
+  $("live").textContent = s > 0 ? `2027 starts in ${s / 86400 | 0}d ${p2(s / 3600 % 24 | 0)}h ${p2(s / 60 % 60 | 0)}m ${p2(s % 60)}s` : "Welcome to 2027!";
 }
 tick(); setInterval(tick, 1000);
 function countdown() {
   clearInterval(timer); clearInterval(typer);
-  party = false; dots = []; sparks = []; rockets = [];
+  party = false; dots = []; sparks = []; rockets = []; flashes = []; skyGlow = 0;
   $("title").classList.add("hide"); $("wish").textContent = "";
   if (calm) return celebrate();
   let n = 5;
@@ -393,8 +461,8 @@ $("sound").onclick = () => {
   if (sound) { initAudio(); boom(true); }
   $("sound").textContent = sound ? "Turn sound off" : "Turn sound on";
 };
-$("replay").onclick = countdown;
-c.onpointerdown = e => launch(e.clientX, e.clientY);
+$("replay").onclick = () => { initAudio(); countdown(); };
+c.onpointerdown = e => { initAudio(); launch(e.clientX, e.clientY); };
 addEventListener("resize", resize);
 document.fonts.ready.then(() => { if (party) makeYear(); });
 resize(); countdown(); requestAnimationFrame(frame);
