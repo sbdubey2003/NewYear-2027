@@ -374,7 +374,7 @@ function countdown() {
   party = false; dots = []; sparks = []; rockets = [];
   $("title").classList.add("hide"); $("wish").textContent = "";
   if (calm) return celebrate();
-  let n = 10;
+  let n = 5;
   const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; };
   show();
   timer = setInterval(() => { if (--n) show(); else { clearInterval(timer); celebrate(); } }, 1000);
