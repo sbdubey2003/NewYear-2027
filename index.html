@@ -104,7 +104,7 @@ const $ = id => document.getElementById(id);
 const c = $("c"), x = c.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W, H, stars, city, dots = [], sparks = [], rockets = [], drift = [];
-let party = false, timer, typer, audio, master, noiseBuf, sound = true, next = 0;
+let party = false, timer, typer, audio, master, reverb, noiseBuf, sound = true, next = 0, lastBoom = 0;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = () => COLORS[Math.random() * COLORS.length | 0];
 
@@ -136,66 +136,132 @@ function initAudio() {
   try {
     if (!audio) {
       audio = new AudioContext();
+      const comp = audio.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 12; comp.ratio.value = 6;
+      comp.attack.value = .002; comp.release.value = .25;
+      comp.connect(audio.destination);
       master = audio.createGain();
-      master.gain.value = .65;
-      master.connect(audio.destination);
-      const len = audio.sampleRate;
-      noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+      master.gain.value = .9;
+      master.connect(comp);
+      // Shared 2.5s white noise buffer
+      const sr = audio.sampleRate, len = sr * 2.5 | 0;
+      noiseBuf = audio.createBuffer(1, len, sr);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      // Open-sky stereo reverb impulse for authentic rooftop echo
+      const rLen = sr * 2.2 | 0, imp = audio.createBuffer(2, rLen, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const rd = imp.getChannelData(ch);
+        for (let i = 0; i < rLen; i++) {
+          const env = (1 - i / rLen) ** 2.6;
+          rd[i] = (Math.random() * 2 - 1) * env * (i < sr * .04 ? i / (sr * .04) : 1);
+        }
+      }
+      const conv = audio.createConvolver();
+      conv.buffer = imp;
+      const rFilter = audio.createBiquadFilter();
+      rFilter.type = "lowpass"; rFilter.frequency.value = 950;
+      reverb = audio.createGain();
+      reverb.gain.value = .55;
+      reverb.connect(conv); conv.connect(rFilter); rFilter.connect(master);
     }
     if (audio.state === "suspended") audio.resume();
     return audio.state === "running";
   } catch { return false; }
 }
-function whoosh() {
-  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
-  const now = audio.currentTime, src = audio.createBufferSource();
-  src.buffer = noiseBuf;
-  const f = audio.createBiquadFilter(), g = audio.createGain();
-  f.type = "bandpass"; f.Q.value = 2.5;
-  f.frequency.setValueAtTime(rnd(450, 750), now);
-  f.frequency.exponentialRampToValueAtTime(rnd(1600, 2400), now + .32);
-  g.gain.setValueAtTime(.001, now);
-  g.gain.linearRampToValueAtTime(.09, now + .06);
-  g.gain.exponentialRampToValueAtTime(.001, now + .35);
-  src.connect(f); f.connect(g); g.connect(master);
-  src.start(now, rnd(0, .5), .36);
+function route(node, px) {
+  if (typeof audio.createStereoPanner === "function" && W) {
+    const p = audio.createStereoPanner();
+    p.pan.value = Math.max(-.85, Math.min(.85, ((px ?? W / 2) / W) * 2 - 1));
+    node.connect(p);
+    return p;
+  }
+  return node;
 }
-function crackle(delay, vol) {
+function whoosh(px = W / 2) {
+  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
+  const now = audio.currentTime;
+  // Ground mortar "thoop" launch pop
+  const thump = audio.createOscillator(), tg = audio.createGain();
+  thump.type = "sine";
+  thump.frequency.setValueAtTime(rnd(140, 175), now);
+  thump.frequency.exponentialRampToValueAtTime(44, now + .14);
+  tg.gain.setValueAtTime(.22, now);
+  tg.gain.exponentialRampToValueAtTime(.001, now + .16);
+  thump.connect(tg); route(tg, px).connect(master);
+  thump.start(now); thump.stop(now + .17);
+  // Rising rocket fuse whistle/hiss
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  src.buffer = noiseBuf;
+  f.type = "bandpass"; f.Q.value = 3;
+  f.frequency.setValueAtTime(rnd(650, 950), now);
+  f.frequency.exponentialRampToValueAtTime(rnd(2400, 3200), now + .42);
+  g.gain.setValueAtTime(.001, now);
+  g.gain.linearRampToValueAtTime(.11, now + .05);
+  g.gain.exponentialRampToValueAtTime(.001, now + .46);
+  src.connect(f); f.connect(g);
+  const out = route(g, px); out.connect(master); out.connect(reverb);
+  src.start(now, rnd(0, 1.2), .48);
+}
+function crackle(delay, vol, px) {
   const now = audio.currentTime + delay, src = audio.createBufferSource();
   src.buffer = noiseBuf;
   const f = audio.createBiquadFilter(), g = audio.createGain();
-  f.type = "highpass"; f.frequency.value = rnd(2200, 4200);
+  f.type = "highpass"; f.frequency.value = rnd(2600, 5600);
   g.gain.setValueAtTime(vol, now);
-  g.gain.exponentialRampToValueAtTime(.001, now + .045);
-  src.connect(f); f.connect(g); g.connect(master);
-  src.start(now, rnd(0, .9), .05);
+  g.gain.exponentialRampToValueAtTime(.001, now + rnd(.03, .065));
+  src.connect(f); f.connect(g);
+  const out = route(g, px + rnd(-120, 120)); out.connect(master);
+  src.start(now, rnd(0, 2.2), .07);
 }
-function boom(big = false) {
+function boom(big = false, px = W / 2) {
   if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
   const now = audio.currentTime;
-  // Deep patakhe thump
+  if (!big && now - lastBoom < .065) return;
+  lastBoom = now;
+  // 1. Sharp sky-bomb crack transient (initial shockwave snap)
+  const snap = audio.createBufferSource(), sf = audio.createBiquadFilter(), sg = audio.createGain();
+  snap.buffer = noiseBuf;
+  sf.type = "highpass"; sf.frequency.value = 600;
+  sg.gain.setValueAtTime(big ? 1.0 : .72, now);
+  sg.gain.exponentialRampToValueAtTime(.001, now + (big ? .055 : .038));
+  snap.connect(sf); sf.connect(sg);
+  const snapOut = route(sg, px); snapOut.connect(master); snapOut.connect(reverb);
+  snap.start(now, rnd(0, 2.2), .06);
+  // 2. Heavy aerial sub-bass boom
   const osc = audio.createOscillator(), og = audio.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(rnd(big ? 150 : 120, big ? 190 : 160), now);
-  osc.frequency.exponentialRampToValueAtTime(34, now + (big ? .36 : .24));
-  og.gain.setValueAtTime(big ? .75 : .5, now);
-  og.gain.exponentialRampToValueAtTime(.001, now + (big ? .42 : .28));
-  osc.connect(og); og.connect(master); osc.start(now); osc.stop(now + .45);
-  // Crisp burst crack
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(rnd(big ? 105 : 95, big ? 130 : 120), now);
+  osc.frequency.exponentialRampToValueAtTime(26, now + (big ? .65 : .42));
+  og.gain.setValueAtTime(big ? 1.0 : .72, now);
+  og.gain.exponentialRampToValueAtTime(.001, now + (big ? .9 : .58));
+  osc.connect(og);
+  const oscOut = route(og, px); oscOut.connect(master);
+  osc.start(now); osc.stop(now + (big ? .95 : .62));
+  // 3. Wide sky blast body & open-air rumble
+  const dur = big ? 1.75 : 1.05;
   const src = audio.createBufferSource(), f = audio.createBiquadFilter(), ng = audio.createGain();
   src.buffer = noiseBuf;
-  f.type = "lowpass";
-  f.frequency.setValueAtTime(rnd(1400, 2200), now);
-  f.frequency.exponentialRampToValueAtTime(320, now + (big ? .65 : .42));
-  ng.gain.setValueAtTime(big ? .6 : .42, now);
-  ng.gain.exponentialRampToValueAtTime(.001, now + (big ? .7 : .46));
-  src.connect(f); f.connect(ng); ng.connect(master);
-  src.start(now, rnd(0, .25), big ? .72 : .48);
-  // Sparkling crackle tails
-  const pops = big ? 7 : 4;
-  for (let i = 0; i < pops; i++) crackle(rnd(.09, big ? .65 : .45), rnd(.1, .26));
+  f.type = "lowpass"; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(rnd(big ? 2800 : 2100, big ? 3800 : 2700), now);
+  f.frequency.exponentialRampToValueAtTime(160, now + dur * .85);
+  ng.gain.setValueAtTime(big ? .88 : .62, now);
+  ng.gain.exponentialRampToValueAtTime(.001, now + dur);
+  src.connect(f); f.connect(ng);
+  const blastOut = route(ng, px); blastOut.connect(master); blastOut.connect(reverb);
+  src.start(now, rnd(0, .6), dur + .05);
+  // 4. Distant sky/rooftop echo
+  const eDelay = rnd(.26, .42), eSrc = audio.createBufferSource(), ef = audio.createBiquadFilter(), eg = audio.createGain();
+  eSrc.buffer = noiseBuf;
+  ef.type = "lowpass"; ef.frequency.value = 360;
+  eg.gain.setValueAtTime(big ? .28 : .18, now + eDelay);
+  eg.gain.exponentialRampToValueAtTime(.001, now + eDelay + (big ? 1.0 : .65));
+  eSrc.connect(ef); ef.connect(eg);
+  route(eg, W - px).connect(master);
+  eSrc.start(now + eDelay, rnd(0, 1.0), 1.05);
+  // 5. Realistic cascading crackles / dragon-egg sparks
+  const pops = big ? 14 : 7;
+  for (let i = 0; i < pops; i++) crackle(rnd(.12, big ? 1.25 : .72), rnd(.08, .26), px);
 }
 function explode(px, py) {
   const color = pick(), n = W < 600 ? 45 : 90;
@@ -208,9 +274,9 @@ function explode(px, py) {
     const a = i / n * 6.283, v = rnd(1, 5);
     sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color});
   }
-  boom(n >= 90 || Math.random() < .35);
+  boom(n >= 90 || Math.random() < .45, px);
 }
-const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, sx: 0, tx, ty, c: pick()}); if (Math.random() < .6) whoosh(); };
+const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, sx: 0, tx, ty, c: pick()}); if (Math.random() < .7) whoosh(tx); };
 
 function frame(t) {
   x.clearRect(0, 0, W, H);
