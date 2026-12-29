@@ -83,7 +83,6 @@ button:hover{background:var(--gold);color:#14123a}
     <div class="row">
       <button id="share">Copy wish</button>
       <button id="sound">Turn sound off</button>
-      <button id="voice">Hear wish</button>
       <button id="replay">Replay countdown</button>
     </div>
     </section>
@@ -105,7 +104,7 @@ const $ = id => document.getElementById(id);
 const c = $("c"), x = c.getContext("2d");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let W, H, stars, city, dots = [], sparks = [], rockets = [], drift = [];
-let party = false, timer, typer, audio, sound = true, next = 0, unlocked = false, spokenWish = false, spokenAny = false;
+let party = false, timer, typer, audio, master, noiseBuf, sound = true, next = 0;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = () => COLORS[Math.random() * COLORS.length | 0];
 
@@ -132,12 +131,71 @@ function makeYear() {
     if (data[(py * (o.width | 0) + px) * 4 + 3] > 128)
       dots.push({x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + top + (room - size * 1.3) / 2, r: gap * .38});
 }
-function boom() {
-  if (!sound || !audio || audio.state !== "running") return;
-  const n = audio.sampleRate * .5, b = audio.createBuffer(1, n, audio.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
-  const s = audio.createBufferSource(), f = audio.createBiquadFilter();
-  f.frequency.value = 700; s.buffer = b; s.connect(f); f.connect(audio.destination); s.start();
+function initAudio() {
+  if (!sound) return false;
+  try {
+    if (!audio) {
+      audio = new AudioContext();
+      master = audio.createGain();
+      master.gain.value = .65;
+      master.connect(audio.destination);
+      const len = audio.sampleRate;
+      noiseBuf = audio.createBuffer(1, len, audio.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (audio.state === "suspended") audio.resume();
+    return audio.state === "running";
+  } catch { return false; }
+}
+function whoosh() {
+  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
+  const now = audio.currentTime, src = audio.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = audio.createBiquadFilter(), g = audio.createGain();
+  f.type = "bandpass"; f.Q.value = 2.5;
+  f.frequency.setValueAtTime(rnd(450, 750), now);
+  f.frequency.exponentialRampToValueAtTime(rnd(1600, 2400), now + .32);
+  g.gain.setValueAtTime(.001, now);
+  g.gain.linearRampToValueAtTime(.09, now + .06);
+  g.gain.exponentialRampToValueAtTime(.001, now + .35);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(now, rnd(0, .5), .36);
+}
+function crackle(delay, vol) {
+  const now = audio.currentTime + delay, src = audio.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = audio.createBiquadFilter(), g = audio.createGain();
+  f.type = "highpass"; f.frequency.value = rnd(2200, 4200);
+  g.gain.setValueAtTime(vol, now);
+  g.gain.exponentialRampToValueAtTime(.001, now + .045);
+  src.connect(f); f.connect(g); g.connect(master);
+  src.start(now, rnd(0, .9), .05);
+}
+function boom(big = false) {
+  if (!sound || !audio || audio.state !== "running" || !noiseBuf) return;
+  const now = audio.currentTime;
+  // Deep patakhe thump
+  const osc = audio.createOscillator(), og = audio.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(rnd(big ? 150 : 120, big ? 190 : 160), now);
+  osc.frequency.exponentialRampToValueAtTime(34, now + (big ? .36 : .24));
+  og.gain.setValueAtTime(big ? .75 : .5, now);
+  og.gain.exponentialRampToValueAtTime(.001, now + (big ? .42 : .28));
+  osc.connect(og); og.connect(master); osc.start(now); osc.stop(now + .45);
+  // Crisp burst crack
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), ng = audio.createGain();
+  src.buffer = noiseBuf;
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(rnd(1400, 2200), now);
+  f.frequency.exponentialRampToValueAtTime(320, now + (big ? .65 : .42));
+  ng.gain.setValueAtTime(big ? .6 : .42, now);
+  ng.gain.exponentialRampToValueAtTime(.001, now + (big ? .7 : .46));
+  src.connect(f); f.connect(ng); ng.connect(master);
+  src.start(now, rnd(0, .25), big ? .72 : .48);
+  // Sparkling crackle tails
+  const pops = big ? 7 : 4;
+  for (let i = 0; i < pops; i++) crackle(rnd(.09, big ? .65 : .45), rnd(.1, .26));
 }
 function explode(px, py) {
   const color = pick(), n = W < 600 ? 45 : 90;
@@ -150,9 +208,9 @@ function explode(px, py) {
     const a = i / n * 6.283, v = rnd(1, 5);
     sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color});
   }
-  boom();
+  boom(n >= 90 || Math.random() < .35);
 }
-const launch = (tx, ty) => rockets.push({x: tx + rnd(-40, 40), y: H, sx: 0, tx, ty, c: pick()});
+const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, sx: 0, tx, ty, c: pick()}); if (Math.random() < .6) whoosh(); };
 
 function frame(t) {
   x.clearRect(0, 0, W, H);
@@ -218,57 +276,17 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
-const synth = "speechSynthesis" in window ? speechSynthesis : null;
-let voice = null;
-function pickVoice() {
-  if (!synth) return null;
-  const vs = synth.getVoices();
-  const isIN = v => /^en[-_]IN\b/i.test(v.lang) || /\bindia\b/i.test(v.name);
-  const rank = v => {
-    const s = `${v.name} ${v.lang}`;
-    if (isIN(v) && /natural|neural|online/i.test(s) && /neerja|ananya|isha|heera|kavya/i.test(s)) return 0;
-    if (isIN(v) && /natural|neural|online/i.test(s)) return 1;
-    if (isIN(v) && /google|neerja|heera|veena|lekha|aditi|raveena|kajal/i.test(s)) return 2;
-    if (isIN(v)) return 3;
-    if (/^en\b/i.test(v.lang) && /natural|neural|online/i.test(s)) return 4;
-    if (/^en\b/i.test(v.lang) && /google|samantha|aria|jenny|zira/i.test(s)) return 5;
-    if (/^en\b/i.test(v.lang)) return 6;
-    return 7;
-  };
-  voice = vs.length ? [...vs].sort((a, b) => rank(a) - rank(b))[0] : null;
-  return voice;
-}
-if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
-else $("voice").hidden = true;
-function speak(text, rate = .92, pitch = 1.02, isWish = false) {
-  if (!synth) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const v = voice || pickVoice();
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-IN";
-  u.rate = rate; u.pitch = pitch;
-  u.onstart = () => { spokenAny = true; if (isWish) spokenWish = true; };
-  synth.speak(u);
-}
-const speakWish = () => speak(`${greeting() || "Happy New Year 2027 from N 4 T, Network 4 Technologies"}! ${WISH}`, .92, 1.02, true);
-function unlock(e) {
-  if (!sound || unlocked) return;
-  unlocked = true;
-  try { audio ||= new AudioContext(); audio.resume(); } catch {}
-  if (e && e.target && e.target.closest && e.target.closest("#voice,#sound,#replay")) return;
-  if (party && !spokenWish) speakWish();
-  else if (!party && !spokenAny) {
-    const n = $("count").textContent;
-    if (n) speak(n, 1.1, 1.02);
-  }
+function unlock() {
+  if (!sound) return;
+  initAudio();
 }
 ["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, unlock, {passive: true}));
-try { audio = new AudioContext(); audio.resume(); } catch {}
+initAudio();
 function celebrate() {
   party = true; $("count").textContent = ""; $("title").classList.remove("hide");
   makeYear();
   if (!calm) for (let i = 0; i < 7; i++) launch(rnd(W * .1, W * .9), rnd(H * .1, H * .5));
-  if (sound) speakWish();
+  boom(true);
   let i = 0;
   typer = setInterval(() => { $("wish").textContent = WISH.slice(0, ++i); if (i >= WISH.length) clearInterval(typer); }, 55);
 }
@@ -287,13 +305,11 @@ function tick() {
 tick(); setInterval(tick, 1000);
 function countdown() {
   clearInterval(timer); clearInterval(typer);
-  if (synth) synth.cancel();
-  spokenWish = false; spokenAny = false;
   party = false; dots = []; sparks = []; rockets = [];
   $("title").classList.add("hide"); $("wish").textContent = "";
   if (calm) return celebrate();
   let n = 10;
-  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; if (sound) speak(String(n), 1.1, 1.02); };
+  const show = () => { placeCount(); const e = $("count"); e.textContent = n; e.style.animation = "none"; e.offsetWidth; e.style.animation = ""; };
   show();
   timer = setInterval(() => { if (--n) show(); else { clearInterval(timer); celebrate(); } }, 1000);
 }
@@ -308,17 +324,9 @@ $("share").onclick = async () => {
 };
 $("sound").onclick = () => {
   sound = !sound;
-  if (sound) {
-    unlocked = true;
-    try { audio ||= new AudioContext(); audio.resume(); } catch {}
-    boom();
-    if (party) speakWish();
-    else { const n = $("count").textContent; if (n) speak(n, 1.1, 1.02); }
-  } else if (synth) synth.cancel();
+  if (sound) { initAudio(); boom(true); }
   $("sound").textContent = sound ? "Turn sound off" : "Turn sound on";
 };
-$("voice").onclick = speakWish;
-addEventListener("pagehide", () => synth && synth.cancel());
 $("replay").onclick = countdown;
 c.onpointerdown = e => launch(e.clientX, e.clientY);
 addEventListener("resize", resize);
