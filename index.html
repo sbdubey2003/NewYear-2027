@@ -2,75 +2,439 @@
 <html lang="en">
 
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy New Year 2027 from N4T</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1638'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='38' fill='%23ffd36e'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
-<meta name="claude:search" content="An animated Happy New Year 2027 greeting from N4T, Network 4 Technologies, with its contact details, a countdown, fireworks, golden particles and floating lanterns over a night skyline. Visitors can add their name, copy a wish and tap the sky to launch fireworks.">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marcellus&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;box-sizing:border-box;--gold:#ffd36e;--pink:#ff5fa2;--ink:#fff6e3;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-html,body{margin:0;height:100%;overflow-x:hidden;background:#0a0a2a;color:var(--ink);font-family:Marcellus,Georgia,serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
-main{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;pointer-events:none;box-sizing:border-box}
-h1{font:400 clamp(3rem,12vw,7rem)/1.4 "Great Vibes",cursive;margin:clamp(12px,4vh,40px) 0 14vh;background:linear-gradient(100deg,#ffd36e 30%,#fff 50%,#ffd36e 70%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;padding:.15em .35em 0}
-@keyframes shine{to{background-position:-250% 0}}
-#count{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;line-height:1;font-size:clamp(7rem,35vw,18rem);text-shadow:0 0 40px var(--pink);animation:pulse 1s infinite}
-@keyframes pulse{from{transform:scale(1.25);opacity:.3}40%{transform:scale(1);opacity:1}}
-#after{margin-top:auto;margin-bottom:3vh;width:min(100%,520px);pointer-events:auto}
-#wish{min-height:3.2em;margin:0 0 8px;font-size:clamp(1rem,4vw,1.3rem);text-shadow:0 2px 8px #000}
-#from{color:var(--gold);margin:0 0 10px;min-height:1.3em;overflow-wrap:anywhere}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
-input,button{font:inherit;color:var(--ink);border:1px solid var(--gold);border-radius:99px;padding:10px 16px;background:#14123acc}
-input{width:min(100%,260px)}
-button{cursor:pointer}
-button:hover{background:var(--gold);color:#14123a}
-:focus-visible{outline:3px solid var(--pink)}
-.hide{visibility:hidden}
-#brand{font-size:.9rem;line-height:1.5;margin-bottom:10px;text-shadow:0 2px 6px #000}
-#brand strong{display:block;font-size:1.15rem;font-weight:400;color:var(--gold)}
-#brand a{color:var(--ink);display:inline-block;margin:2px 6px}
-.chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:6px 0;padding:0;font-size:.8rem}
-.chips li{border:1px solid var(--gold);border-radius:99px;padding:1px 9px;background:#14123acc}
-.svc li{border-color:var(--pink)}
-@media (max-height:600px){h1{margin:8px 0 8vh;font-size:clamp(2.4rem,9vw,4rem)}#wish{min-height:1.5em}#logo{width:96px}}
-@media (max-height:520px){h1{margin-top:2vh;font-size:2.6rem}#wish{min-height:0}}
-@media (prefers-reduced-motion:reduce){h1,#count{animation:none}}
-#logo{display:block;flex:none;margin:12px auto 0;width:min(190px,48vw);height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff)}
-@media (max-height:700px){#logo{width:110px}}
-#brand{background:linear-gradient(160deg,#2a1d66d9,#120f36e6) padding-box,linear-gradient(120deg,#ffd36e,#ff5fa2,#5ee7ff,#ffd36e) border-box;border:2px solid transparent;border-radius:22px;padding:10px 10px 8px;box-shadow:0 0 30px #ff5fa255}
-#brand strong{font-size:1.2rem;text-shadow:0 0 14px #ffb83c99}
-#brand a{background:#ffffff14;border:1px solid #ffffff33;border-radius:99px;padding:2px 10px;margin:3px;text-decoration:none}
-#brand a:hover{background:var(--gold);color:#14123a}
-.chips li{border:0;background:linear-gradient(90deg,#ffd36e,#ffb03c);color:#1b1040}
-.svc li{background:linear-gradient(90deg,#ff5fa2,#8b5cff);color:#fff;text-shadow:none}
-.row button{background:linear-gradient(90deg,#ff3d8b,#7c4dff);border:0;box-shadow:0 4px 18px #ff3d8b66}
-.row button:hover{background:var(--gold)}
-#name{background:#0d0b2ecc;box-shadow:0 0 12px #ffd36e55}
-#title{filter:drop-shadow(0 0 16px #ffb83c88)}
-#live{margin:6px 0;font-size:1rem;color:#5ee7ff;text-shadow:0 0 12px #5ee7ff88;font-variant-numeric:tabular-nums}
-#brand,.chips li{animation:rise .8s both}
-.chips li:nth-child(2){animation-delay:.1s}.chips li:nth-child(3){animation-delay:.2s}.chips li:nth-child(4){animation-delay:.3s}.chips li:nth-child(5){animation-delay:.4s}
-#logo{animation:float 4s ease-in-out infinite}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}}
-@keyframes float{50%{transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){#brand,.chips li,#logo{animation:none}}
-/* Premium navy and gold finish */
-#brand{background:linear-gradient(170deg,#101c44ee,#060b20f2) padding-box,linear-gradient(130deg,#8a5a14,#fff0b8,#b8821f,#ffe39a,#8a5a14) border-box;border-width:1.5px;border-radius:14px;box-shadow:0 12px 34px #000a}
-#brand strong{letter-spacing:.02em;color:#ffe2a0;text-shadow:none}
-#brand a{background:none;border-color:#e8b04a77}
-.chips li,.svc li{background:#e8b04a14;border:1px solid #e8b04a99;color:#ffe9b8}
-#live{color:#ffe2a0;text-shadow:none}
-.row button{background:linear-gradient(120deg,#c98f2c,#ffe39a,#c98f2c);color:#0a1230;box-shadow:0 4px 16px #0008}
-.row button:hover{background:#fff3c4}
-#name{background:#060b20dd;box-shadow:none;border-color:#e8b04a}
-#title{filter:drop-shadow(0 2px 14px #e8b04a66)}
-/* Screen 1: celebration. Screen 2: company details */
-#brand{position:relative;width:min(calc(100% - 24px),520px);margin:12px auto 24px;padding:16px 12px;text-align:center;box-sizing:border-box}
-#brand .chips{font-size:.85rem;gap:7px;margin:12px 0}
-#after{margin-bottom:8px}
-#more{margin:0 0 10px;font-size:.85rem;color:#ffe2a0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Happy New Year 2027 from N4T</title>
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1638'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='38' fill='%23ffd36e'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <meta name="claude:search"
+    content="An animated Happy New Year 2027 greeting from N4T, Network 4 Technologies, with its contact details, a countdown, fireworks, golden particles and floating lanterns over a night skyline. Visitors can add their name, copy a wish and tap the sky to launch fireworks.">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Marcellus&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      box-sizing: border-box;
+      --gold: #ffd36e;
+      --pink: #ff5fa2;
+      --ink: #fff6e3;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0)
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow-x: hidden;
+      background: #0a0a2a;
+      color: var(--ink);
+      font-family: Marcellus, Georgia, serif
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation
+    }
+
+    main {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 16px;
+      pointer-events: none;
+      box-sizing: border-box
+    }
+
+    h1 {
+      font: 400 clamp(3rem, 12vw, 7rem)/1.4 "Great Vibes", cursive;
+      margin: clamp(12px, 4vh, 40px) 0 14vh;
+      background: linear-gradient(100deg, #ffd36e 30%, #fff 50%, #ffd36e 70%);
+      background-size: 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shine 4s linear infinite;
+      padding: .15em .35em 0
+    }
+
+    @keyframes shine {
+      to {
+        background-position: -250% 0
+      }
+    }
+
+    #count {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-size: clamp(7rem, 35vw, 18rem);
+      text-shadow: 0 0 40px var(--pink);
+      animation: pulse 1s infinite
+    }
+
+    @keyframes pulse {
+      from {
+        transform: scale(1.25);
+        opacity: .3
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    #after {
+      margin-top: auto;
+      margin-bottom: 3vh;
+      width: min(100%, 520px);
+      pointer-events: auto
+    }
+
+    #wish {
+      min-height: 3.2em;
+      margin: 0 0 8px;
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      text-shadow: 0 2px 8px #000
+    }
+
+    #from {
+      color: var(--gold);
+      margin: 0 0 10px;
+      min-height: 1.3em;
+      overflow-wrap: anywhere
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px
+    }
+
+    input,
+    button {
+      font: inherit;
+      color: var(--ink);
+      border: 1px solid var(--gold);
+      border-radius: 99px;
+      padding: 10px 16px;
+      background: #14123acc
+    }
+
+    input {
+      width: min(100%, 260px)
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button:hover {
+      background: var(--gold);
+      color: #14123a
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--pink)
+    }
+
+    .hide {
+      visibility: hidden
+    }
+
+    #brand {
+      font-size: .9rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 6px #000
+    }
+
+    #brand strong {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--gold)
+    }
+
+    #brand a {
+      color: var(--ink);
+      display: inline-block;
+      margin: 2px 6px
+    }
+
+    .chips {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 6px 0;
+      padding: 0;
+      font-size: .8rem
+    }
+
+    .chips li {
+      border: 1px solid var(--gold);
+      border-radius: 99px;
+      padding: 1px 9px;
+      background: #14123acc
+    }
+
+    .svc li {
+      border-color: var(--pink)
+    }
+
+    @media (max-height:600px) {
+      h1 {
+        margin: 8px 0 8vh;
+        font-size: clamp(2.4rem, 9vw, 4rem)
+      }
+
+      #wish {
+        min-height: 1.5em
+      }
+
+      #logo {
+        width: 96px
+      }
+    }
+
+    @media (max-height:520px) {
+      h1 {
+        margin-top: 2vh;
+        font-size: 2.6rem
+      }
+
+      #wish {
+        min-height: 0
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      h1,
+      #count {
+        animation: none
+      }
+    }
+
+    #logo {
+      display: block;
+      flex: none;
+      margin: 12px auto 0;
+      width: min(190px, 48vw);
+      height: auto;
+      filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #fff)
+    }
+
+    @media (max-height:700px) {
+      #logo {
+        width: 110px
+      }
+    }
+
+    #brand {
+      background: linear-gradient(160deg, #2a1d66d9, #120f36e6) padding-box, linear-gradient(120deg, #ffd36e, #ff5fa2, #5ee7ff, #ffd36e) border-box;
+      border: 2px solid transparent;
+      border-radius: 22px;
+      padding: 10px 10px 8px;
+      box-shadow: 0 0 30px #ff5fa255
+    }
+
+    #brand strong {
+      font-size: 1.2rem;
+      text-shadow: 0 0 14px #ffb83c99
+    }
+
+    #brand a {
+      background: #ffffff14;
+      border: 1px solid #ffffff33;
+      border-radius: 99px;
+      padding: 2px 10px;
+      margin: 3px;
+      text-decoration: none
+    }
+
+    #brand a:hover {
+      background: var(--gold);
+      color: #14123a
+    }
+
+    .chips li {
+      border: 0;
+      background: linear-gradient(90deg, #ffd36e, #ffb03c);
+      color: #1b1040
+    }
+
+    .svc li {
+      background: linear-gradient(90deg, #ff5fa2, #8b5cff);
+      color: #fff;
+      text-shadow: none
+    }
+
+    .row button {
+      background: linear-gradient(90deg, #ff3d8b, #7c4dff);
+      border: 0;
+      box-shadow: 0 4px 18px #ff3d8b66
+    }
+
+    .row button:hover {
+      background: var(--gold)
+    }
+
+    #name {
+      background: #0d0b2ecc;
+      box-shadow: 0 0 12px #ffd36e55
+    }
+
+    #title {
+      filter: drop-shadow(0 0 16px #ffb83c88)
+    }
+
+    #live {
+      margin: 6px 0;
+      font-size: 1rem;
+      color: #5ee7ff;
+      text-shadow: 0 0 12px #5ee7ff88;
+      font-variant-numeric: tabular-nums
+    }
+
+    #brand,
+    .chips li {
+      animation: rise .8s both
+    }
+
+    .chips li:nth-child(2) {
+      animation-delay: .1s
+    }
+
+    .chips li:nth-child(3) {
+      animation-delay: .2s
+    }
+
+    .chips li:nth-child(4) {
+      animation-delay: .3s
+    }
+
+    .chips li:nth-child(5) {
+      animation-delay: .4s
+    }
+
+    #logo {
+      animation: float 4s ease-in-out infinite
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+    }
+
+    @keyframes float {
+      50% {
+        transform: translateY(-6px)
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      #brand,
+      .chips li,
+      #logo {
+        animation: none
+      }
+    }
+
+    /* Premium navy and gold finish */
+    #brand {
+      background: linear-gradient(170deg, #101c44ee, #060b20f2) padding-box, linear-gradient(130deg, #8a5a14, #fff0b8, #b8821f, #ffe39a, #8a5a14) border-box;
+      border-width: 1.5px;
+      border-radius: 14px;
+      box-shadow: 0 12px 34px #000a
+    }
+
+    #brand strong {
+      letter-spacing: .02em;
+      color: #ffe2a0;
+      text-shadow: none
+    }
+
+    #brand a {
+      background: none;
+      border-color: #e8b04a77
+    }
+
+    .chips li,
+    .svc li {
+      background: #e8b04a14;
+      border: 1px solid #e8b04a99;
+      color: #ffe9b8
+    }
+
+    #live {
+      color: #ffe2a0;
+      text-shadow: none
+    }
+
+    .row button {
+      background: linear-gradient(120deg, #c98f2c, #ffe39a, #c98f2c);
+      color: #0a1230;
+      box-shadow: 0 4px 16px #0008
+    }
+
+    .row button:hover {
+      background: #fff3c4
+    }
+
+    #name {
+      background: #060b20dd;
+      box-shadow: none;
+      border-color: #e8b04a
+    }
+
+    #title {
+      filter: drop-shadow(0 2px 14px #e8b04a66)
+    }
+
+    /* Screen 1: celebration. Screen 2: company details */
+    #brand {
+      position: relative;
+      width: min(calc(100% - 24px), 520px);
+      margin: 12px auto 24px;
+      padding: 16px 12px;
+      text-align: center;
+      box-sizing: border-box
+    }
+
+    #brand .chips {
+      font-size: .85rem;
+      gap: 7px;
+      margin: 12px 0
+    }
+
+    #after {
+      margin-bottom: 8px
+    }
+
+    #more {
+      margin: 0 0 10px;
+      font-size: .85rem;
+      color: #ffe2a0
+    }
+  </style>
 </head>
 
 <body>
@@ -90,258 +454,283 @@ button:hover{background:var(--gold);color:#14123a}
         <button id="replay">Replay countdown</button>
       </div>
     </section>
-  <p id="more">Scroll down for our services</p>
-</main>
-    <div id="brand">
-      <strong>Warm wishes from N4T – Network 4 Technologies</strong>
-      <ul class="chips" aria-label="IT equipment"><li>Desktops</li><li>Laptops</li><li>Servers</li><li>Cisco Switches</li><li>Firewalls &amp; Routers</li><li>IP Cameras</li><li>NVR</li><li>Printers</li><li>UPS &amp; Server Racks</li></ul>
-      <ul class="chips svc" aria-label="Our services"><li>IT Hardware Sales</li><li>Networking &amp; Cabling</li><li>CCTV Surveillance</li><li>On-Demand IT Support</li><li>Enterprise AMC</li><li>Fiber &amp; LAN Cabling</li><li>Wi-Fi &amp; Firewall Security</li><li>Server Rack Setup</li><li>Biometrics &amp; Access Control</li><li>Hardware Repair</li><li>Data Recovery</li><li>Antivirus Protection</li></ul>
-      <div>24x7 support in Faridabad, Delhi NCR and across India</div>
-      <a href="tel:+917988678921">+91 7988678921</a><a href="tel:+918901996668">+91 8901996668</a><a href="https://wa.me/917988678921" target="_blank" rel="noopener">WhatsApp</a><br>
-      <a href="mailto:sbdubey@n4t.in">sbdubey@n4t.in</a><a href="https://www.n4t.in" target="_blank" rel="noopener">www.n4t.in</a>
-    </div>
-<script>
-// Edit your message and colours here
-const WISH = "May 2027 bring you joy, health, success and zero downtime.";
-const COLORS = ["#ffd36e","#f6c453","#fff1c9","#e8b04a","#9fc4ff"];
-const $ = id => document.getElementById(id);
-const c = $("c"), x = c.getContext("2d");
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let W, H, stars = [], city = [], dots = [], sparks = [], rockets = [], drift = [], flashes = [];
-let party = false, timer, typer, audio, master, reverb, whiteBuf, pinkBuf, satCurve, sound = true, next = 0, lastBoom = 0, lastT = 0, skyGlow = 0, skyGlowCol = "#ffd36e";
-const rnd = (a, b) => a + Math.random() * (b - a);
-const pick = () => COLORS[Math.random() * COLORS.length | 0];
+    <p id="more">Scroll down for our services</p>
+  </main>
+  <div id="brand">
+    <strong>Warm wishes from N4T – Network 4 Technologies</strong>
+    <ul class="chips" aria-label="IT equipment">
+      <li>Desktops</li>
+      <li>Laptops</li>
+      <li>Servers</li>
+      <li>Cisco Switches</li>
+      <li>Firewalls &amp; Routers</li>
+      <li>IP Cameras</li>
+      <li>NVR</li>
+      <li>Printers</li>
+      <li>UPS &amp; Server Racks</li>
+    </ul>
+    <ul class="chips svc" aria-label="Our services">
+      <li>IT Hardware Sales</li>
+      <li>Networking &amp; Cabling</li>
+      <li>CCTV Surveillance</li>
+      <li>On-Demand IT Support</li>
+      <li>Enterprise AMC</li>
+      <li>Fiber &amp; LAN Cabling</li>
+      <li>Wi-Fi &amp; Firewall Security</li>
+      <li>Server Rack Setup</li>
+      <li>Biometrics &amp; Access Control</li>
+      <li>Hardware Repair</li>
+      <li>Data Recovery</li>
+      <li>Antivirus Protection</li>
+    </ul>
+    <div>24x7 support in Faridabad, Delhi NCR and across India</div>
+    <a href="tel:+917988678921">+91 7988678921</a><a href="tel:+918901996668">+91 8901996668</a><a
+      href="https://wa.me/917988678921" target="_blank" rel="noopener">WhatsApp</a><br>
+    <a href="mailto:sbdubey@n4t.in">sbdubey@n4t.in</a><a href="https://www.n4t.in" target="_blank"
+      rel="noopener">www.n4t.in</a>
+  </div>
+  <script>
+    // Edit your message and colours here
+    const WISH = "May 2027 bring you joy, health, success and zero downtime.";
+    const COLORS = ["#ffd36e", "#f6c453", "#fff1c9", "#e8b04a", "#9fc4ff"];
+    const $ = id => document.getElementById(id);
+    const c = $("c"), x = c.getContext("2d");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let W, H, stars = [], city = [], dots = [], sparks = [], rockets = [], drift = [], flashes = [];
+    let party = false, timer, typer, audio, master, reverb, whiteBuf, pinkBuf, satCurve, sound = true, next = 0, lastBoom = 0, lastT = 0, skyGlow = 0, skyGlowCol = "#ffd36e";
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const pick = () => COLORS[Math.random() * COLORS.length | 0];
 
-function resize() {
-  const d = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight;
-  c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
-  stars = Array.from({length: 120}, () => [rnd(0, W), rnd(0, H * .7), rnd(.4, 1.6), rnd(0, 6)]);
-  city = []; for (let i = 0; i < W; i += 38) city.push([i, rnd(30, H * .14)]);
-  drift = Array.from({length: W < 600 ? 40 : 90}, (_, i) => ({x: rnd(0, W), y: rnd(0, H), v: rnd(.4, 1.3), c: pick(), lantern: i < 7}));
-  if (party) makeYear();
-  placeCount();
-}
-// Sample the text "2027" into target points for golden particles
-function makeYear() {
-  const o = document.createElement("canvas"), g = o.getContext("2d");
-  const top = $("title").offsetTop + $("title").offsetHeight;
-  const room = Math.max(48, $("after").offsetTop - top);
-  const size = Math.max(32, Math.min(W * .34, H * .26, room / 1.35));
-  o.width = Math.max(1, W); o.height = Math.max(1, Math.ceil(size * 1.3));
-  g.font = `bold ${size}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("2027", o.width / 2, o.height / 2);
-  const data = g.getImageData(0, 0, o.width, o.height).data, gap = Math.max(4, size / 38 | 0);
-  dots = [];
-  const yOff = top + Math.max(0, (room - o.height) / 2);
-  for (let py = 0; py < o.height; py += gap) for (let px = 0; px < o.width; px += gap)
-    if (data[(py * o.width + px) * 4 + 3] > 128)
-      dots.push({x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + yOff, r: gap * .38});
-}
-function makeCurve(amount = 2.4) {
-  const n = 512, curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const v = i / (n - 1) * 2 - 1;
-    curve[i] = Math.tanh(v * amount) / Math.tanh(amount);
-  }
-  return curve;
-}
-function initAudio() {
-  if (!sound) return false;
-  try {
-    if (!audio) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      audio = new AC();
-      const comp = audio.createDynamicsCompressor();
-      comp.threshold.value = -12; comp.knee.value = 14; comp.ratio.value = 5;
-      comp.attack.value = .003; comp.release.value = .22;
-      comp.connect(audio.destination);
-      master = audio.createGain();
-      master.gain.value = .95;
-      master.connect(comp);
-      satCurve = makeCurve(2.6);
-      const sr = audio.sampleRate, len = sr * 3 | 0;
-      // White noise buffer (crisp crackles & initial snap)
-      whiteBuf = audio.createBuffer(1, len, sr);
-      const wd = whiteBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) wd[i] = Math.random() * 2 - 1;
-      // Natural pink-weighted noise buffer (organic gunpowder roar & thunder)
-      pinkBuf = audio.createBuffer(1, len, sr);
-      const pd = pinkBuf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-      for (let i = 0; i < len; i++) {
-        const w = wd[i];
-        b0 = .99886 * b0 + w * .0555179;
-        b1 = .99332 * b1 + w * .0750759;
-        b2 = .96900 * b2 + w * .1538520;
-        b3 = .86650 * b3 + w * .3104856;
-        b4 = .55000 * b4 + w * .5329522;
-        b5 = -.7616 * b5 - w * .0168980;
-        pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .16;
-        b6 = w * .115926;
+    function resize() {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0);
+      stars = Array.from({ length: 120 }, () => [rnd(0, W), rnd(0, H * .7), rnd(.4, 1.6), rnd(0, 6)]);
+      city = []; for (let i = 0; i < W; i += 38) city.push([i, rnd(30, H * .14)]);
+      drift = Array.from({ length: W < 600 ? 40 : 90 }, (_, i) => ({ x: rnd(0, W), y: rnd(0, H), v: rnd(.4, 1.3), c: pick(), lantern: i < 7 }));
+      if (party) makeYear();
+      placeCount();
+    }
+    // Sample the text "2027" into target points for golden particles
+    function makeYear() {
+      const o = document.createElement("canvas"), g = o.getContext("2d");
+      const top = $("title").offsetTop + $("title").offsetHeight;
+      const room = Math.max(48, $("after").offsetTop - top);
+      const size = Math.max(32, Math.min(W * .34, H * .26, room / 1.35));
+      o.width = Math.max(1, W); o.height = Math.max(1, Math.ceil(size * 1.3));
+      g.font = `bold ${size}px Georgia, serif`; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("2027", o.width / 2, o.height / 2);
+      const data = g.getImageData(0, 0, o.width, o.height).data, gap = Math.max(4, size / 38 | 0);
+      dots = [];
+      const yOff = top + Math.max(0, (room - o.height) / 2);
+      for (let py = 0; py < o.height; py += gap) for (let px = 0; px < o.width; px += gap)
+        if (data[(py * o.width + px) * 4 + 3] > 128)
+          dots.push({ x: rnd(0, W), y: rnd(0, H), tx: px, ty: py + yOff, r: gap * .38 });
+    }
+    function makeCurve(amount = 2.4) {
+      const n = 512, curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = i / (n - 1) * 2 - 1;
+        curve[i] = Math.tanh(v * amount) / Math.tanh(amount);
       }
-      // Natural open-sky stereo reverb (pink-weighted rooftop reflections)
-      const rLen = sr * 2.4 | 0, imp = audio.createBuffer(2, rLen, sr);
-      for (let ch = 0; ch < 2; ch++) {
-        const rd = imp.getChannelData(ch);
-        let lp = 0;
-        for (let i = 0; i < rLen; i++) {
-          const t = i / rLen;
-          const fade = t < .015 ? t / .015 : (1 - t) ** 2.4;
-          const raw = Math.random() * 2 - 1;
-          lp += (raw - lp) * (.18 - t * .12);
-          rd[i] = lp * fade * 1.6;
+      return curve;
+    }
+    function initAudio() {
+      if (!sound) return false;
+      try {
+        if (!audio) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audio = new AC();
+          const comp = audio.createDynamicsCompressor();
+          comp.threshold.value = -12; comp.knee.value = 14; comp.ratio.value = 5;
+          comp.attack.value = .003; comp.release.value = .22;
+          comp.connect(audio.destination);
+          master = audio.createGain();
+          master.gain.value = .95;
+          master.connect(comp);
+          satCurve = makeCurve(2.6);
+          const sr = audio.sampleRate, len = sr * 3 | 0;
+          // White noise buffer (crisp crackles & initial snap)
+          whiteBuf = audio.createBuffer(1, len, sr);
+          const wd = whiteBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) wd[i] = Math.random() * 2 - 1;
+          // Natural pink-weighted noise buffer (organic gunpowder roar & thunder)
+          pinkBuf = audio.createBuffer(1, len, sr);
+          const pd = pinkBuf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = wd[i];
+            b0 = .99886 * b0 + w * .0555179;
+            b1 = .99332 * b1 + w * .0750759;
+            b2 = .96900 * b2 + w * .1538520;
+            b3 = .86650 * b3 + w * .3104856;
+            b4 = .55000 * b4 + w * .5329522;
+            b5 = -.7616 * b5 - w * .0168980;
+            pd[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .16;
+            b6 = w * .115926;
+          }
+          // Natural open-sky stereo reverb (pink-weighted rooftop reflections)
+          const rLen = sr * 2.4 | 0, imp = audio.createBuffer(2, rLen, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const rd = imp.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < rLen; i++) {
+              const t = i / rLen;
+              const fade = t < .015 ? t / .015 : (1 - t) ** 2.4;
+              const raw = Math.random() * 2 - 1;
+              lp += (raw - lp) * (.18 - t * .12);
+              rd[i] = lp * fade * 1.6;
+            }
+            if (audio.state === "suspended") audio.resume();
+            return audio.state === "running";
+          } catch { return false; }
+        }
+        function route(node, px) {
+          if (typeof audio.createStereoPanner === "function" && W) {
+            const p = audio.createStereoPanner();
+            p.pan.value = Math.max(-.85, Math.min(.85, ((px ?? W / 2) / W) * 2 - 1));
+            node.connect(p);
+            return p;
+          }
+          const conv = audio.createConvolver();
+          conv.buffer = imp;
+          const rf = audio.createBiquadFilter();
+          rf.type = "lowpass"; rf.frequency.value = 780;
+          reverb = audio.createGain();
+          reverb.gain.value = .65;
+          reverb.connect(conv); conv.connect(rf); rf.connect(master);
         }
       }
-      const conv = audio.createConvolver();
-      conv.buffer = imp;
-      const rf = audio.createBiquadFilter();
-      rf.type = "lowpass"; rf.frequency.value = 780;
-      reverb = audio.createGain();
-      reverb.gain.value = .65;
-      reverb.connect(conv); conv.connect(rf); rf.connect(master);
+      return node;
     }
-    if (audio.state === "suspended") audio.resume();
-    return audio.state === "running";
-  } catch { return false; }
-}
-function route(node, px) {
-  if (typeof audio.createStereoPanner === "function" && W) {
-    const p = audio.createStereoPanner();
-    p.pan.value = Math.max(-.8, Math.min(.8, ((px ?? W / 2) / W) * 2 - 1));
-    node.connect(p);
-    return p;
-  }
-  return node;
-}
-function whoosh(px = W / 2) {
-  if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
-  const now = audio.currentTime;
-  // Subtle dry mortar tube "thook" (noise-based, not synthetic beep)
-  const m = audio.createBufferSource(), mf = audio.createBiquadFilter(), mg = audio.createGain();
-  m.buffer = pinkBuf;
-  mf.type = "bandpass"; mf.Q.value = 2.2;
-  mf.frequency.setValueAtTime(rnd(170, 230), now);
-  mf.frequency.exponentialRampToValueAtTime(90, now + .11);
-  mg.gain.setValueAtTime(.55, now);
-  mg.gain.exponentialRampToValueAtTime(.001, now + .13);
-  m.connect(mf); mf.connect(mg);
-  route(mg, px).connect(master);
-  m.start(now, rnd(0, 2.0), .14);
-  // Soft dry rocket fizz tail rising into the night sky
-  const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-  src.buffer = whiteBuf;
-  f.type = "bandpass"; f.Q.value = 1.6;
-  f.frequency.setValueAtTime(rnd(900, 1250), now + .02);
-  f.frequency.exponentialRampToValueAtTime(rnd(2100, 2800), now + .36);
-  g.gain.setValueAtTime(.001, now + .02);
-  g.gain.linearRampToValueAtTime(.055, now + .08);
-  g.gain.exponentialRampToValueAtTime(.001, now + .38);
-  src.connect(f); f.connect(g);
-  const out = route(g, px); out.connect(master); out.connect(reverb);
-  src.start(now + .02, rnd(0, 2.0), .39);
-}
-function pop(delay, vol, px) {
-  const now = audio.currentTime + delay, src = audio.createBufferSource();
-  src.buffer = whiteBuf;
-  const f = audio.createBiquadFilter(), g = audio.createGain();
-  f.type = "bandpass"; f.Q.value = rnd(.8, 2.0); f.frequency.value = rnd(1800, 4800);
-  g.gain.setValueAtTime(vol, now);
-  g.gain.exponentialRampToValueAtTime(.001, now + rnd(.018, .042));
-  src.connect(f); f.connect(g);
-  route(g, px + rnd(-130, 130)).connect(master);
-  src.start(now, rnd(0, 2.6), .05);
-}
-function boom(big = false, px = W / 2) {
-  if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
-  const now = audio.currentTime;
-  if (!big && now - lastBoom < .14) return;
-  lastBoom = now;
-  const scale = big ? 1.0 : rnd(.62, .85);
-  // 1. Crisp gunpowder crack transient (soft-clipped broadband noise snap)
-  const snap = audio.createBufferSource(), sf = audio.createBiquadFilter(), ws = audio.createWaveShaper(), sg = audio.createGain();
-  snap.buffer = whiteBuf;
-  sf.type = "bandpass"; sf.Q.value = .65; sf.frequency.value = rnd(950, 1550);
-  ws.curve = satCurve;
-  sg.gain.setValueAtTime(.95 * scale, now);
-  sg.gain.exponentialRampToValueAtTime(.001, now + (big ? .048 : .032));
-  snap.connect(sf); sf.connect(ws); ws.connect(sg);
-  const snapOut = route(sg, px); snapOut.connect(master); snapOut.connect(reverb);
-  snap.start(now, rnd(0, 2.5), .055);
-  // 2. Organic low chest punch (short damped air-pressure thump, no cartoon sweep)
-  const sub = audio.createBufferSource(), subF = audio.createBiquadFilter(), subG = audio.createGain();
-  sub.buffer = pinkBuf;
-  subF.type = "lowpass"; subF.Q.value = 1.6;
-  subF.frequency.setValueAtTime(rnd(160, 230), now);
-  subF.frequency.exponentialRampToValueAtTime(52, now + (big ? .55 : .32));
-  subG.gain.setValueAtTime(1.65 * scale, now);
-  subG.gain.exponentialRampToValueAtTime(.001, now + (big ? .82 : .48));
-  sub.connect(subF); subF.connect(subG);
-  const subOut = route(subG, px); subOut.connect(master); subOut.connect(reverb);
-  sub.start(now, rnd(0, 1.5), .86);
-  // 3. Natural rolling sky roar (pink noise sweeping down into distant thunder)
-  const dur = big ? rnd(1.55, 2.05) : rnd(.95, 1.35);
-  const body = audio.createBufferSource(), bf = audio.createBiquadFilter(), bg = audio.createGain();
-  body.buffer = pinkBuf;
-  bf.type = "lowpass"; bf.Q.value = .8;
-  bf.frequency.setValueAtTime(rnd(big ? 1900 : 1400, big ? 2600 : 1950), now);
-  bf.frequency.exponentialRampToValueAtTime(175, now + dur * .82);
-  bg.gain.setValueAtTime(.92 * scale, now);
-  bg.gain.exponentialRampToValueAtTime(.28 * scale, now + .18);
-  bg.gain.exponentialRampToValueAtTime(.001, now + dur);
-  body.connect(bf); bf.connect(bg);
-  const bodyOut = route(bg, px); bodyOut.connect(master); bodyOut.connect(reverb);
-  body.start(now, rnd(0, .7), dur + .06);
-  // 4. Delayed rooftop / open-sky echo
-  const eDelay = rnd(.28, .44), eSrc = audio.createBufferSource(), ef = audio.createBiquadFilter(), eg = audio.createGain();
-  eSrc.buffer = pinkBuf;
-  ef.type = "lowpass"; ef.frequency.value = 340;
-  eg.gain.setValueAtTime(.001, now + eDelay);
-  eg.gain.linearRampToValueAtTime((big ? .46 : .28) * scale, now + eDelay + .06);
-  eg.gain.exponentialRampToValueAtTime(.001, now + eDelay + (big ? 1.15 : .78));
-  eSrc.connect(ef); ef.connect(eg);
-  route(eg, W - px).connect(master);
-  eSrc.start(now + eDelay, rnd(0, 1.2), 1.2);
-  // 5. Natural irregular crackling clusters (real aerial star chatter)
-  const clusters = big ? 4 : 2;
-  for (let cl = 0; cl < clusters; cl++) {
-    const base = rnd(.16, big ? .95 : .55), count = big ? (2 + (Math.random() * 3 | 0)) : (2 + (Math.random() * 2 | 0));
-    for (let i = 0; i < count; i++) pop(base + i * rnd(.03, .085), rnd(.08, .22) * scale, px);
-  }
-}
-function explode(px, py) {
-  const color = pick(), n = W < 600 ? 45 : 90;
-  const inner = pick();
-  flashes.push({x: px, y: py, r: n >= 90 ? 115 : 75, life: 1, c: color});
-  skyGlow = Math.min(.22, skyGlow + (n >= 90 ? .13 : .08));
-  skyGlowCol = color;
-  for (let i = 0; i < n / 2; i++) {
-    const a = i / n * 12.566, v = rnd(.5, 2.6);
-    sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.1, c: inner});
-  }
-  for (let i = 0; i < n; i++) {
-    const a = i / n * 6.283, v = rnd(1, 5);
-    sparks.push({x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color});
-  }
-  boom(n >= 90 || Math.random() < .4, px);
-}
-const launch = (tx, ty) => { rockets.push({x: tx + rnd(-40, 40), y: H, tx, ty, c: pick()}); if (Math.random() < .75) whoosh(tx); };
+    function whoosh(px = W / 2) {
+      if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
+      const now = audio.currentTime;
+      // Subtle dry mortar tube "thook" (noise-based, not synthetic beep)
+      const m = audio.createBufferSource(), mf = audio.createBiquadFilter(), mg = audio.createGain();
+      m.buffer = pinkBuf;
+      mf.type = "bandpass"; mf.Q.value = 2.2;
+      mf.frequency.setValueAtTime(rnd(170, 230), now);
+      mf.frequency.exponentialRampToValueAtTime(90, now + .11);
+      mg.gain.setValueAtTime(.55, now);
+      mg.gain.exponentialRampToValueAtTime(.001, now + .13);
+      m.connect(mf); mf.connect(mg);
+      route(mg, px).connect(master);
+      m.start(now, rnd(0, 2.0), .14);
+      // Soft dry rocket fizz tail rising into the night sky
+      const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+      src.buffer = whiteBuf;
+      f.type = "bandpass"; f.Q.value = 1.6;
+      f.frequency.setValueAtTime(rnd(900, 1250), now + .02);
+      f.frequency.exponentialRampToValueAtTime(rnd(2100, 2800), now + .36);
+      g.gain.setValueAtTime(.001, now + .02);
+      g.gain.linearRampToValueAtTime(.055, now + .08);
+      g.gain.exponentialRampToValueAtTime(.001, now + .38);
+      src.connect(f); f.connect(g);
+      const out = route(g, px); out.connect(master); out.connect(reverb);
+      src.start(now + .02, rnd(0, 2.0), .39);
+    }
+    function pop(delay, vol, px) {
+      const now = audio.currentTime + delay, src = audio.createBufferSource();
+      src.buffer = whiteBuf;
+      const f = audio.createBiquadFilter(), g = audio.createGain();
+      f.type = "bandpass"; f.Q.value = rnd(.8, 2.0); f.frequency.value = rnd(1800, 4800);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(.001, now + rnd(.018, .042));
+      src.connect(f); f.connect(g);
+      route(g, px + rnd(-130, 130)).connect(master);
+      src.start(now, rnd(0, 2.6), .05);
+    }
+    function boom(big = false, px = W / 2) {
+      if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
+      const now = audio.currentTime;
+      if (!big && now - lastBoom < .14) return;
+      lastBoom = now;
+      const scale = big ? 1.0 : rnd(.62, .85);
+      // 1. Crisp gunpowder crack transient (soft-clipped broadband noise snap)
+      const snap = audio.createBufferSource(), sf = audio.createBiquadFilter(), ws = audio.createWaveShaper(), sg = audio.createGain();
+      snap.buffer = whiteBuf;
+      sf.type = "bandpass"; sf.Q.value = .65; sf.frequency.value = rnd(950, 1550);
+      ws.curve = satCurve;
+      sg.gain.setValueAtTime(.95 * scale, now);
+      sg.gain.exponentialRampToValueAtTime(.001, now + (big ? .048 : .032));
+      snap.connect(sf); sf.connect(ws); ws.connect(sg);
+      const snapOut = route(sg, px); snapOut.connect(master); snapOut.connect(reverb);
+      snap.start(now, rnd(0, 2.5), .055);
+      // 2. Organic low chest punch (short damped air-pressure thump, no cartoon sweep)
+      const sub = audio.createBufferSource(), subF = audio.createBiquadFilter(), subG = audio.createGain();
+      sub.buffer = pinkBuf;
+      subF.type = "lowpass"; subF.Q.value = 1.6;
+      subF.frequency.setValueAtTime(rnd(160, 230), now);
+      subF.frequency.exponentialRampToValueAtTime(52, now + (big ? .55 : .32));
+      subG.gain.setValueAtTime(1.65 * scale, now);
+      subG.gain.exponentialRampToValueAtTime(.001, now + (big ? .82 : .48));
+      sub.connect(subF); subF.connect(subG);
+      const subOut = route(subG, px); subOut.connect(master); subOut.connect(reverb);
+      sub.start(now, rnd(0, 1.5), .86);
+      // 3. Natural rolling sky roar (pink noise sweeping down into distant thunder)
+      const dur = big ? rnd(1.55, 2.05) : rnd(.95, 1.35);
+      const body = audio.createBufferSource(), bf = audio.createBiquadFilter(), bg = audio.createGain();
+      body.buffer = pinkBuf;
+      bf.type = "lowpass"; bf.Q.value = .8;
+      bf.frequency.setValueAtTime(rnd(big ? 1900 : 1400, big ? 2600 : 1950), now);
+      bf.frequency.exponentialRampToValueAtTime(175, now + dur * .82);
+      bg.gain.setValueAtTime(.92 * scale, now);
+      bg.gain.exponentialRampToValueAtTime(.28 * scale, now + .18);
+      bg.gain.exponentialRampToValueAtTime(.001, now + dur);
+      body.connect(bf); bf.connect(bg);
+      const bodyOut = route(bg, px); bodyOut.connect(master); bodyOut.connect(reverb);
+      body.start(now, rnd(0, .7), dur + .06);
+      // 4. Delayed rooftop / open-sky echo
+      const eDelay = rnd(.28, .44), eSrc = audio.createBufferSource(), ef = audio.createBiquadFilter(), eg = audio.createGain();
+      eSrc.buffer = pinkBuf;
+      ef.type = "lowpass"; ef.frequency.value = 340;
+      eg.gain.setValueAtTime(.001, now + eDelay);
+      eg.gain.linearRampToValueAtTime((big ? .46 : .28) * scale, now + eDelay + .06);
+      eg.gain.exponentialRampToValueAtTime(.001, now + eDelay + (big ? 1.15 : .78));
+      eSrc.connect(ef); ef.connect(eg);
+      route(eg, W - px).connect(master);
+      eSrc.start(now + eDelay, rnd(0, 1.2), 1.2);
+      // 5. Natural irregular crackling clusters (real aerial star chatter)
+      const clusters = big ? 4 : 2;
+      for (let cl = 0; cl < clusters; cl++) {
+        const base = rnd(.16, big ? .95 : .55), count = big ? (2 + (Math.random() * 3 | 0)) : (2 + (Math.random() * 2 | 0));
+        for (let i = 0; i < count; i++) pop(base + i * rnd(.03, .085), rnd(.08, .22) * scale, px);
+      }
+    }
+    function explode(px, py) {
+      const color = pick(), n = W < 600 ? 45 : 90;
+      const inner = pick();
+      flashes.push({ x: px, y: py, r: n >= 90 ? 115 : 75, life: 1, c: color });
+      skyGlow = Math.min(.22, skyGlow + (n >= 90 ? .13 : .08));
+      skyGlowCol = color;
+      for (let i = 0; i < n / 2; i++) {
+        const a = i / n * 12.566, v = rnd(.5, 2.6);
+        sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.1, c: inner });
+      }
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 6.283, v = rnd(1, 5);
+        sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: color });
+      }
+      boom(n >= 90 || Math.random() < .4, px);
+    }
+    const launch = (tx, ty) => { rockets.push({ x: tx + rnd(-40, 40), y: H, tx, ty, c: pick() }); if (Math.random() < .75) whoosh(tx); };
 
-function frame(t) {
-  const dt = lastT ? Math.min((t - lastT) / 16.667, 2.5) : 1;
-  lastT = t;
-  x.clearRect(0, 0, W, H);
-  const sky = x.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#02040f"); sky.addColorStop(.65, "#0a1638"); sky.addColorStop(1, "#1c2450");
-  x.fillStyle = sky; x.fillRect(0, 0, W, H);
-  if (skyGlow > .004) {
-    x.globalAlpha = skyGlow; x.fillStyle = skyGlowCol; x.fillRect(0, 0, W, H);
-    skyGlow *= .9 ** dt;
-  }
-  x.fillStyle = "#fff";
-  for (const [a, b, r, p] of stars) { x.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 900 + p)); x.fillRect(a, b, r, r); }
-  x.globalAlpha = 1;
+    function frame(t) {
+      const dt = lastT ? Math.min((t - lastT) / 16.667, 2.5) : 1;
+      lastT = t;
+      x.clearRect(0, 0, W, H);
+      const sky = x.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#02040f"); sky.addColorStop(.65, "#0a1638"); sky.addColorStop(1, "#1c2450");
+      x.fillStyle = sky; x.fillRect(0, 0, W, H);
+      if (skyGlow > .004) {
+        x.globalAlpha = skyGlow; x.fillStyle = skyGlowCol; x.fillRect(0, 0, W, H);
+        skyGlow *= .9 ** dt;
+      }
+      x.fillStyle = "#fff";
+      for (const [a, b, r, p] of stars) { x.globalAlpha = .4 + .6 * Math.abs(Math.sin(t / 900 + p)); x.fillRect(a, b, r, r); }
+      x.globalAlpha = 1;
 
   if (party && !calm) {
     // Sweeping spotlights
@@ -365,50 +754,50 @@ function frame(t) {
       else { x.fillStyle = p.c; x.fillRect(p.x, p.y, 4, 7); }
     }
   }
-  const damp = .97 ** dt, lerp = 1 - .94 ** dt;
-  rockets = rockets.filter(r => {
-    const dx = (r.tx - r.x) * lerp, dy = (r.ty - r.y) * lerp;
-    x.strokeStyle = r.c; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x += dx, r.y += dy);
-    x.lineTo(r.x - dx * 4, r.y - dy * 4); x.stroke();
-    if (Math.abs(r.y - r.ty) < 8) { explode(r.x, r.y); return false; }
-    return true;
-  });
-  x.save(); x.globalCompositeOperation = "lighter";
-  flashes = flashes.filter(fl => {
-    const g = x.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * (1.4 - fl.life * .4));
-    g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, fl.c); g.addColorStop(1, "transparent");
-    x.globalAlpha = fl.life * .65; x.fillStyle = g;
-    x.beginPath(); x.arc(fl.x, fl.y, fl.r * 1.4, 0, 7); x.fill();
-    fl.life -= .07 * dt;
-    return fl.life > 0;
-  });
-  x.restore();
-  sparks = sparks.filter(s => {
-    s.vx *= damp; s.vy = s.vy * damp + .045 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= .013 * dt;
-    x.globalAlpha = Math.max(s.life, 0); x.strokeStyle = s.c; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
-    return s.life > 0;
-  });
-  x.globalAlpha = 1;
-  const gold = x.createLinearGradient(W * .2, 0, W * .8, 0);
-  gold.addColorStop(0, "#c98f2c"); gold.addColorStop(.35, "#fff3c4"); gold.addColorStop(.65, "#e8b04a"); gold.addColorStop(1, "#fff3c4");
-  x.fillStyle = gold;
-  const dLerp = calm ? 1 : 1 - .95 ** dt;
-  x.save(); x.translate(0, -scrollY);
-  for (const d of dots) {
-    d.x += (d.tx - d.x) * dLerp; d.y += (d.ty - d.y) * dLerp;
-    x.beginPath(); x.arc(d.x, d.y, d.r * (.85 + .3 * Math.sin(t / 250 + d.tx)), 0, 7); x.fill();
-  }
-  x.restore();
-  // Skyline and its reflection
-  const base = H * .94;
-  for (const [a, h] of city) {
-    x.fillStyle = "#07061a"; x.fillRect(a, base - h, 36, h);
-    x.fillStyle = "#ffd36e88";
-    for (let y = base - h + 8; y < base - 6; y += 14) if ((a + y | 0) % 3) x.fillRect(a + 8, y, 4, 4);
-    x.fillStyle = "#07061a99"; x.fillRect(a, base, 36, h * .4);
-  }
-  requestAnimationFrame(frame);
+    const damp = .97 ** dt, lerp = 1 - .94 ** dt;
+    rockets = rockets.filter(r => {
+      const dx = (r.tx - r.x) * lerp, dy = (r.ty - r.y) * lerp;
+      x.strokeStyle = r.c; x.lineWidth = 2; x.beginPath(); x.moveTo(r.x, r.y); x.lineTo(r.x += dx, r.y += dy);
+      x.lineTo(r.x - dx * 4, r.y - dy * 4); x.stroke();
+      if (Math.abs(r.y - r.ty) < 8) { explode(r.x, r.y); return false; }
+      return true;
+    });
+    x.save(); x.globalCompositeOperation = "lighter";
+    flashes = flashes.filter(fl => {
+      const g = x.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.r * (1.4 - fl.life * .4));
+      g.addColorStop(0, "#fff8e0"); g.addColorStop(.35, fl.c); g.addColorStop(1, "transparent");
+      x.globalAlpha = fl.life * .65; x.fillStyle = g;
+      x.beginPath(); x.arc(fl.x, fl.y, fl.r * 1.4, 0, 7); x.fill();
+      fl.life -= .07 * dt;
+      return fl.life > 0;
+    });
+    x.restore();
+    sparks = sparks.filter(s => {
+      s.vx *= damp; s.vy = s.vy * damp + .045 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= .013 * dt;
+      x.globalAlpha = Math.max(s.life, 0); x.strokeStyle = s.c; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(s.x, s.y); x.lineTo(s.x - s.vx * 3, s.y - s.vy * 3); x.stroke();
+      return s.life > 0;
+    });
+    x.globalAlpha = 1;
+    const gold = x.createLinearGradient(W * .2, 0, W * .8, 0);
+    gold.addColorStop(0, "#c98f2c"); gold.addColorStop(.35, "#fff3c4"); gold.addColorStop(.65, "#e8b04a"); gold.addColorStop(1, "#fff3c4");
+    x.fillStyle = gold;
+    const dLerp = calm ? 1 : 1 - .95 ** dt;
+    x.save(); x.translate(0, -scrollY);
+    for (const d of dots) {
+      d.x += (d.tx - d.x) * dLerp; d.y += (d.ty - d.y) * dLerp;
+      x.beginPath(); x.arc(d.x, d.y, d.r * (.85 + .3 * Math.sin(t / 250 + d.tx)), 0, 7); x.fill();
+    }
+    x.restore();
+    // Skyline and its reflection
+    const base = H * .94;
+    for (const [a, h] of city) {
+      x.fillStyle = "#07061a"; x.fillRect(a, base - h, 36, h);
+      x.fillStyle = "#ffd36e88";
+      for (let y = base - h + 8; y < base - 6; y += 14) if ((a + y | 0) % 3) x.fillRect(a + 8, y, 4, 4);
+      x.fillStyle = "#07061a99"; x.fillRect(a, base, 36, h * .4);
+    }
+    requestAnimationFrame(frame);
 }
 function unlock() {
   if (!sound) return;
