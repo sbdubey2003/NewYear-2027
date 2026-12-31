@@ -582,16 +582,6 @@
               lp += (raw - lp) * (.18 - t * .12);
               rd[i] = lp * fade * 1.6;
             }
-            if (audio.state === "suspended") audio.resume();
-            return audio.state === "running";
-          } catch { return false; }
-        }
-        function route(node, px) {
-          if (typeof audio.createStereoPanner === "function" && W) {
-            const p = audio.createStereoPanner();
-            p.pan.value = Math.max(-.85, Math.min(.85, ((px ?? W / 2) / W) * 2 - 1));
-            node.connect(p);
-            return p;
           }
           const conv = audio.createConvolver();
           conv.buffer = imp;
@@ -601,11 +591,21 @@
           reverb.gain.value = .65;
           reverb.connect(conv); conv.connect(rf); rf.connect(master);
         }
+        if (audio.state === "suspended") audio.resume().catch(() => {});
+        return true;
+      } catch { return false; }
+    }
+    function route(node, px) {
+      if (typeof audio.createStereoPanner === "function" && W) {
+        const p = audio.createStereoPanner();
+        p.pan.value = Math.max(-.8, Math.min(.8, ((px ?? W / 2) / W) * 2 - 1));
+        node.connect(p);
+        return p;
       }
       return node;
     }
     function whoosh(px = W / 2) {
-      if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
+      if (!sound || !initAudio() || !pinkBuf) return;
       const now = audio.currentTime;
       // Subtle dry mortar tube "thook" (noise-based, not synthetic beep)
       const m = audio.createBufferSource(), mf = audio.createBiquadFilter(), mg = audio.createGain();
@@ -643,7 +643,7 @@
       src.start(now, rnd(0, 2.6), .05);
     }
     function boom(big = false, px = W / 2) {
-      if (!sound || !audio || audio.state !== "running" || !pinkBuf) return;
+      if (!sound || !initAudio() || !pinkBuf) return;
       const now = audio.currentTime;
       if (!big && now - lastBoom < .14) return;
       lastBoom = now;
@@ -803,7 +803,9 @@ function unlock() {
   if (!sound) return;
   initAudio();
 }
-["pointerdown", "keydown", "touchstart"].forEach(ev => addEventListener(ev, unlock, {passive: true}));
+["pointerdown", "mousedown", "touchstart", "click", "keydown"].forEach(ev => addEventListener(ev, unlock, {passive: true}));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) unlock(); });
+initAudio();
 function celebrate() {
   party = true; $("count").textContent = ""; $("title").classList.remove("hide");
   makeYear();
@@ -821,11 +823,15 @@ function placeCount() {
 }
 addEventListener("resize", placeCount);
 addEventListener("load", placeCount);
-// Live time left until midnight, 1 January 2027 (visitor's local time)
+// Live time left until 31 Dec 2026, 12:00 AM midnight (visitor's local time)
+const TARGET_2027 = new Date(2026, 11, 31, 24, 0, 0);
 function tick() {
-  const s = Math.floor((new Date(2027, 0, 1) - Date.now()) / 1000);
+  const s = Math.floor((TARGET_2027 - Date.now()) / 1000);
   const p2 = v => String(v).padStart(2, "0");
-  $("live").textContent = s > 0 ? `2027 starts in ${s / 86400 | 0}d ${p2(s / 3600 % 24 | 0)}h ${p2(s / 60 % 60 | 0)}m ${p2(s % 60)}s` : "Welcome to 2027!";
+  const d = s / 86400 | 0;
+  $("live").textContent = s > 0
+    ? `2026 ends in ${d ? `${d}d ` : ""}${p2(s / 3600 % 24 | 0)}h ${p2(s / 60 % 60 | 0)}m ${p2(s % 60)}s (31 Dec 2026, 12:00 AM)`
+    : "Happy New Year 2027!";
 }
 tick(); setInterval(tick, 1000);
 function countdown() {
